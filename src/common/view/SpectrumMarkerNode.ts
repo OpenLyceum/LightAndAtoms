@@ -106,6 +106,7 @@ export class SpectrumMarkerNode extends AccessibleSliderNode {
       }),
     ];
 
+    // Pointer-only: the AccessibleSlider mix-in owns the arrows, Home/End and Page keys.
     const dragListener = new DragListener({
       drag: (event) => {
         const parent = this.getParent();
