@@ -78,7 +78,6 @@ design decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
   spectral data) and `common/view/SpectrumMarkerNode.ts` (`rgba(0,0,0,0.01)` pointer hit area).
   Spectral colours are data, like SpectroscopyLab's CPK colours, so they are not in
   `LightAndAtomsColors.ts`. The emission-strip background stays black in projector mode on purpose.
-- `skill:keyboard-help-sections`: `HydrogenAtomScreen` has no `ComboBox`; it only imports non-combo helpers (`checkbox`, `heading`, `label`, `pushButton`, `radioGroup`) from the shared `common/view/ControlFactory.ts`, which also defines `comboBox` for `LineSpectraScreen`.
 
 ## Testing
 
