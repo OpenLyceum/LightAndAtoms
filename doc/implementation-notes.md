@@ -10,16 +10,20 @@ builds three Screens, each with a `model/` and `view/` package. Shared code live
 `src/common/`:
 
 ```
+common/         TimeModel.ts (template-owned play/pause clock), shared UI options & icons
 common/model/   PhotonUtils, Bohr, Planck, SpectrumSynthesis, formatNumber   (no Scenery imports)
 common/view/    spectralColor, SpectrumStripNode, SpectrumMarkerNode, EquationsPanel,
                 ControlFactory, formatReadouts
+preferences/    lightAndAtomsQueryParameters (?inverseSeconds), PreferencesModel & PreferencesNode
 spectrum/       EM Spectrum screen
 hydrogen-atom/  Hydrogen Atom screen
 line-spectra/   Line Spectra screen
 ```
 
-The EM Spectrum screen needs the sim preferences (frequency in s⁻¹), so `EMSpectrumScreen` takes
-the `LightAndAtomsPreferencesModel` built in `main.ts` as its first argument.
+The EM Spectrum screen needs the sim preferences (`?inverseSeconds=true`, displaying frequencies in
+s⁻¹), so `EMSpectrumScreen` takes the `LightAndAtomsPreferencesModel` built in `main.ts` as its
+first argument. `EMSpectrumModel` composes template-owned `src/common/TimeModel.ts` via
+`new TimeModel({ initiallyPlaying: true })` to drive the travelling-wave animation.
 
 ## Design decisions
 
@@ -66,9 +70,19 @@ Multilink rather than placed once.
 
 ## Testing
 
-Vitest unit tests cover the pure model (`tests/common/*`, `tests/spectrum`, `tests/hydrogen-atom`,
-`tests/line-spectra`) and the leak suite lists `SpectrumStripNode`, `SpectrumMarkerNode`,
-`WaveNode` and `TimeModel`. `npm run test:fuzz` runs the optional Playwright fuzz smoke.
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
+- **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`): pure model tests
+  (`tests/common/*`, `tests/spectrum/EMSpectrumModel.test.ts`,
+  `tests/hydrogen-atom/HydrogenAtomModel.test.ts`, `tests/line-spectra/*`), `tests/TimeModel.test.ts`,
+  and `tests/memory-leak.test.ts` (using template-owned `tests/helpers/memoryLeak.ts` to cover
+  `TimeModel`, `SpectrumStripNode`, `SpectrumMarkerNode`, `WaveNode`, and `PhotonReadoutPanel`).
+- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
+  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
+  and `npm run check:unused`.
+- **Browser, fuzz & soak:** `tests/browser/review-regressions.spec.ts` (`npm run test:browser`),
+  `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in
+  `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
 
 ## PWA
 
