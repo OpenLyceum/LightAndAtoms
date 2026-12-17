@@ -74,9 +74,14 @@ design decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 
 ## Compliance carve-outs
 
-- **Hardcoded colors** in `common/view/SpectrumStripNode.ts` (`rgb(…)` built per pixel column from
-  spectral data) and `common/view/SpectrumMarkerNode.ts` (`rgba(0,0,0,0.01)` pointer hit area).
-  Spectral colours are data, like SpectroscopyLab's CPK colours, so they are not in
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
+- **Spectral colours are data.** `common/view/SpectrumStripNode.ts` builds an `rgb(…)` per pixel
+  column from spectral data. Like SpectroscopyLab's CPK colours, they are not in
   `LightAndAtomsColors.ts`. The emission-strip background stays black in projector mode on purpose.
 
 ## Testing

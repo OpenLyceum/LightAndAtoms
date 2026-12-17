@@ -91,7 +91,7 @@ export class SpectrumMarkerNode extends AccessibleSliderNode {
     // A dark halo under the coloured line keeps it visible over any region colour.
     this.children = [
       new Rectangle(-HIT_HALF_WIDTH, -HANDLE_HEIGHT, 2 * HIT_HALF_WIDTH, h + 2 * HANDLE_HEIGHT, {
-        fill: "rgba(0,0,0,0.01)",
+        fill: "rgba(0,0,0,0)",
       }),
       new Line(0, 0, 0, h, {
         stroke: LightAndAtomsColors.spectrumMarkerOutlineColorProperty,
