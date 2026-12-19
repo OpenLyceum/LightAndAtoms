@@ -53,7 +53,11 @@ export function formatNumberPlain(value: number, sigFigs = 3): string {
   const magnitude = Math.abs(value);
   return magnitude >= 0.01 && magnitude < 1e5
     ? toSignificantFigures(value, sigFigs)
-    : toScientificPlain(value, sigFigs, StringManager.getInstance().getTimesTenToStringProperty().value);
+    : toScientificPlain(
+        value,
+        sigFigs,
+        StringManager.getInstance().getA11yStrings().common.timesTenToStringProperty.value,
+      );
 }
 
 /** The string Properties every formatter above reads, for use as DerivedProperty dependencies. */
@@ -62,5 +66,5 @@ export const UNIT_STRING_DEPENDENCIES: TReadOnlyProperty<string>[] = [
   units.hertzStringProperty,
   units.inverseSecondsStringProperty,
   units.joulesStringProperty,
-  StringManager.getInstance().getTimesTenToStringProperty(),
+  StringManager.getInstance().getA11yStrings().common.timesTenToStringProperty,
 ];
