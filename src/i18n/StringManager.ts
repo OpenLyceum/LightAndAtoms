@@ -133,9 +133,9 @@ export class StringManager {
     return stringProperties.keyboardHelp;
   }
 
-  /** "times ten to the", for reading scientific notation aloud. */
-  public getTimesTenToStringProperty(): ReadOnlyProperty<string> {
-    return stringProperties.a11y.timesTenToStringProperty;
+  /** Accessibility strings: `common` (shared) plus one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

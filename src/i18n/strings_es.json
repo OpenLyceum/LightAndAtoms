@@ -155,7 +155,9 @@
     "jumpCursor": "Mover el cursor 20 nm"
   },
   "a11y": {
-    "timesTenTo": "por diez a la",
+    "common": {
+      "timesTenTo": "por diez a la"
+    },
     "spectrum": {
       "screenSummary": {
         "playArea": "El área de juego muestra el espectro electromagnético como una barra, desde los rayos gamma (longitud de onda corta) a la izquierda hasta las ondas de radio (longitud de onda larga) a la derecha, una franja ampliada de la luz visible y una onda animada para cada fotón.",

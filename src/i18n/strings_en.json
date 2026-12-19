@@ -155,7 +155,9 @@
     "jumpCursor": "Move cursor 20 nm"
   },
   "a11y": {
-    "timesTenTo": "times ten to the",
+    "common": {
+      "timesTenTo": "times ten to the"
+    },
     "spectrum": {
       "screenSummary": {
         "playArea": "The play area shows the electromagnetic spectrum as a bar from gamma rays (short wavelength) on the left to radio waves (long wavelength) on the right, a magnified strip of visible light, and an animated wave for each photon.",

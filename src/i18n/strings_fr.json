@@ -155,7 +155,9 @@
     "jumpCursor": "Déplacer le curseur de 20 nm"
   },
   "a11y": {
-    "timesTenTo": "fois dix exposant",
+    "common": {
+      "timesTenTo": "fois dix exposant"
+    },
     "spectrum": {
       "screenSummary": {
         "playArea": "L'aire de jeu montre le spectre électromagnétique sous forme de barre, des rayons gamma (courte longueur d'onde) à gauche aux ondes radio (grande longueur d'onde) à droite, une bande agrandie de la lumière visible et une onde animée pour chaque photon.",
