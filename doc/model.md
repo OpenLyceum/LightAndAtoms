@@ -1,4 +1,4 @@
-# Model - Light and Atoms
+# Light and Atoms — Model
 
 This document describes the model (the physics, the data and the simplifications) in terms
 appropriate for an educator. It is the companion to
@@ -167,3 +167,15 @@ gases equal the set exactly. The score counts each tube once.
 - Random (uniform) decay branching instead of real transition probabilities.
 - Line Spectra absorption uses every emission line (warm gas), not ground-state lines only.
 - Relative line intensities and molecular band positions are approximate.
+
+## References
+
+- SI Brochure, 9th edition (BIPM, 2019) for the exact defining constants; CODATA 2018 recommended
+  values (E. Tiesinga et al., *Rev. Mod. Phys.* **93**, 025010, 2021) for R_∞, mₑ/mₚ and Wien's b.
+- OpenStax, *Chemistry 2e*: Figure 6.3 (spectrum regions), §6.2 (the Bohr model), Table 7.2
+  (bond energies).
+- A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, *NIST Atomic Spectra Database*,
+  physics.nist.gov/asd (atomic line wavelengths, ranked intensities).
+- R. W. B. Pearse and A. G. Gaydon, *The Identification of Molecular Spectra* (flame-test bands).
+- C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color
+  Matching Functions,” *J. Comput. Graph. Tech.* **2** (2), 1–11 (2013).

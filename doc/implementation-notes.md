@@ -1,12 +1,11 @@
-# Implementation Notes - Light and Atoms
+# Light and Atoms — Implementation Notes
 
 For developers. The physics and data are in [model.md](./model.md); the file map is in
 [`AGENTS.md`](../AGENTS.md).
 
-## Architecture overview
+## Architecture
 
-Standard SceneryStack layout: `src/main.ts` (after the `brand → splash → assert → init` chain)
-builds three Screens, each with a `model/` and `view/` package. Shared code lives in
+`src/main.ts` builds three Screens, each with a `model/` and `view/` package. Shared code lives in
 `src/common/`:
 
 ```
@@ -25,7 +24,7 @@ s⁻¹), so `EMSpectrumScreen` takes the `LightAndAtomsPreferencesModel` built i
 first argument. `EMSpectrumModel` composes template-owned `src/common/TimeModel.ts` via
 `new TimeModel({ initiallyPlaying: true })` to drive the travelling-wave animation.
 
-## Design decisions
+## Key design decisions
 
 **Log wavelength as the EM marker's value.** `PhotonState.logWavelengthProperty` is
 log₁₀(λ / m); λ, ν, E and the region derive from it. The marker is an `AccessibleSlider` over that
@@ -61,7 +60,7 @@ no photons, empty spectrum), because bright and dark lines mean different things
 **Mystery randomness.** `MysteryTube` takes an injectable `random` (default `dotRandom`, which
 `?randomSeed` makes repeatable); tests pass a seeded LCG.
 
-## Layout
+## Screen layout
 
 All three screens use fixed layout constants at the top of each ScreenView (strip and chart sizes,
 column widths). Panels that change height (the Hydrogen control panel when the absorption hint or
@@ -70,20 +69,14 @@ Multilink rather than placed once.
 
 ## Testing
 
-Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
-
-- **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`): pure model tests
-  (`tests/common/*`, `tests/spectrum/EMSpectrumModel.test.ts`,
-  `tests/hydrogen-atom/HydrogenAtomModel.test.ts`, `tests/line-spectra/*`), `tests/TimeModel.test.ts`,
-  and `tests/memory-leak.test.ts` (using template-owned `tests/helpers/memoryLeak.ts` to cover
-  `TimeModel`, `SpectrumStripNode`, `SpectrumMarkerNode`, `WaveNode`, and `PhotonReadoutPanel`).
-- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and
-  `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture`
-  and `npm run check:unused`.
-- **Browser, fuzz & soak:** `tests/browser/review-regressions.spec.ts` (`npm run test:browser`),
-  `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in
-  `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
-
-## PWA
-
-After `npm run build`, the sim is installable offline via Workbox (`dist/manifest.webmanifest`).
+- Unit tests (Vitest): `tests/common/Bohr.test.ts` checks E₁, the Balmer and Lyman lines, the
+  Rydberg formula for every level pair, absorption matching, and that neighbouring lines with
+  n ≤ 6 are further apart than `ABSORPTION_TOLERANCE`; `PhotonUtils`, `SpectrumSynthesis` and
+  `formatNumber` have their own suites. `tests/spectrum/EMSpectrumModel.test.ts`,
+  `tests/hydrogen-atom/HydrogenAtomModel.test.ts`, `tests/line-spectra/AtomicLines.test.ts` and
+  `tests/line-spectra/MysteryTube.test.ts` (seeded LCG) cover the screen models.
+- `tests/memory-leak.test.ts` covers `TimeModel`, `SpectrumStripNode`, `SpectrumMarkerNode`,
+  `WaveNode` and `PhotonReadoutPanel`.
+- `tests/browser/review-regressions.spec.ts` (Playwright) checks that clicking each hydrogen
+  energy line selects that level and that the compare-mode caption follows the actual drawing
+  scale in either photon order.
