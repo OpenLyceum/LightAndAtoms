@@ -19,6 +19,7 @@
 import { roundSymmetric } from "scenerystack/dot";
 import { Color } from "scenerystack/scenery";
 import { VisibleColor } from "scenerystack/scenery-phet";
+import { VISIBLE_MAX_NM, VISIBLE_MIN_NM } from "../../LightAndAtomsConstants.js";
 
 /** A single Gaussian lobe with a different width on each side. */
 function lobe(x: number, alpha: number, mu: number, sigma1: number, sigma2: number): number {
@@ -89,9 +90,9 @@ export function wavelengthColor(nm: number, invisibleColor: Color | string = "wh
   return VisibleColor.wavelengthToColor(nm);
 }
 
-/** Whether the eye can see this wavelength (nm). */
+/** Whether this wavelength (nm) is in the visible region as the sim names it (380–750 nm). */
 export function isVisible(nm: number): boolean {
-  return nm >= VisibleColor.MIN_WAVELENGTH && nm <= VisibleColor.MAX_WAVELENGTH;
+  return nm >= VISIBLE_MIN_NM && nm <= VISIBLE_MAX_NM;
 }
 
 export type ColorName = "ultraviolet" | "violet" | "blue" | "cyan" | "green" | "yellow" | "orange" | "red" | "infrared";

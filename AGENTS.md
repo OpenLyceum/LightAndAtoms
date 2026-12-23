@@ -11,7 +11,7 @@ SpectroscopyLab (IR, NMR, UV-Vis for organic / analytical chemistry). Three scre
 | Screen | Folder | Model |
 |---|---|---|
 | EM Spectrum | `src/spectrum/` | One or two photons placed by log₁₀(λ / m) from 10⁻¹³ to 10³ m; ν, E, E × N_A derived; 14 everyday examples |
-| Hydrogen Atom | `src/hydrogen-atom/` | Bohr levels n = 1–6; emission (student-driven drops) and absorption (lamp photons, resonance within 0.25 %); ionisation; optional auto-relax |
+| Hydrogen Atom | `src/hydrogen-atom/` | Bohr levels n = 1–6; emission (student-driven drops) and absorption (lamp photons, resonance within 0.25 %); ionisation; auto-relax (off in emission, on in absorption; sped up during a steady stream so the atom re-emits) |
 | Line Spectra | `src/line-spectra/` | NIST visible lines of 7 tube gases and 7 flame metals (with molecular bands); Planck bulb; Sun with Fraunhofer lines; mystery tube |
 
 Physics, constants and every data source: [`doc/model.md`](doc/model.md). Architecture and
@@ -67,8 +67,11 @@ design decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
   fine, Page Up/Down coarse, Home/End) with spoken value text (wavelength + region, or wavelength
   + intensity). Their keys are documented through `LightAndAtomsHotkeyData`.
 - Hydrogen Atom announces every emission (with colour and series), absorption, pass-through
-  (suppressed during a steady stream), excitation, ionisation and recapture via
+  (pass-throughs are suppressed, and each transition announced once, during a steady stream), excitation, ionisation and recapture via
   `addAccessibleResponse`. Level buttons 1–6 are the keyboard path for moving the electron.
+- EM Spectrum and Hydrogen Atom have a play/pause button (`model.timer`) for their continuous motion.
+- The Line Spectra cursor's spoken value and the summary include the comparison and reference strips
+  while they are shown (`cursorValueText.ts`).
 - Every screen summary has a **live** current-details paragraph. The mystery tube's gas is never
   named in descriptions.
 
@@ -96,9 +99,12 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 | `tests/common/formatNumber.test.ts` | Significant figures, scientific notation, readable wavelength units |
 | `tests/common/SpectrumSynthesis.test.ts` | Emission, absorption, Planck / Wien, interpolation |
 | `tests/spectrum/EMSpectrumModel.test.ts` | Region boundaries, examples on the bar, derived photon quantities |
-| `tests/hydrogen-atom/HydrogenAtomModel.test.ts` | Emission records lines; absorption only on resonance; ionisation; auto-relax; mode reset |
+| `tests/hydrogen-atom/HydrogenAtomModel.test.ts` | Emission records lines; absorption only on resonance; ionisation; auto-relax; repeated absorption in a steady stream; pause; mode reset |
 | `tests/line-spectra/AtomicLines.test.ts` | Line data in range, normalised, unique; key lines present |
 | `tests/line-spectra/MysteryTube.test.ts` | Seeded picks, no repeats, checking and scoring |
+| `tests/line-spectra/descriptions.test.ts` | Summary text for every source type; reference and comparison strips in words |
+| `tests/hydrogen-atom/descriptions.test.ts` | Summary mode and line count |
+| `tests/common/spectralColor.test.ts` | Computed glow colours; visible band limits |
 | `tests/memory-leak.test.ts` | Lists the sim's disposables for `describeDisposalLeaks()` (collected after dispose, repeated cycles; opt-in double dispose) |
 | `tests/helpers/memoryLeak.ts` | Template-owned leak harness: `describeDisposalLeaks`, `forceGC`, `createAndDispose` |
 | `tests/fuzz/fuzz.spec.ts` | Optional Playwright fuzz smoke: pointer `?fuzz` + keyboard `?fuzzBoard` (template-owned; add sim-specific specs as separate files) |

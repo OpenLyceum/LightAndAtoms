@@ -47,6 +47,10 @@ describe("MysteryTube", () => {
     expect(mystery.feedbackProperty.value).toBe("incorrect");
     expect(mystery.attemptCountProperty.value).toBe(1);
 
+    // Checking the same guess again changes nothing.
+    mystery.check();
+    expect(mystery.attemptCountProperty.value).toBe(1);
+
     mystery.guessProperties.get(wrong.id)?.set(false);
     expect(mystery.feedbackProperty.value).toBe("none");
     mystery.guessProperties.get(answer.id)?.set(true);

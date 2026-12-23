@@ -12,10 +12,11 @@ import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, RichText, VBox } from "scenerystack/scenery";
-import { NumberControl, PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
+import { NumberControl, PhetFont, PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { TextPushButton } from "scenerystack/sun";
 import {
+  FLAT_BUTTON_APPEARANCE_OPTIONS,
   FLAT_PANEL_PUSH_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
@@ -23,10 +24,10 @@ import {
 import { LIGHT_AND_ATOMS_NUMBER_CONTROL_OPTIONS } from "../../common/LightAndAtomsControlOptions.js";
 import { LightAndAtomsPanel } from "../../common/LightAndAtomsPanel.js";
 import { seriesOf } from "../../common/model/Bohr.js";
-import { toSignificantFigures } from "../../common/model/formatNumber.js";
 import { metersToNm } from "../../common/model/PhotonUtils.js";
 import { checkbox, heading, label, pushButton, radioGroup } from "../../common/view/ControlFactory.js";
 import { EquationsPanel } from "../../common/view/EquationsPanel.js";
+import { formatLineWavelengthPlain } from "../../common/view/formatReadouts.js";
 import { colorName } from "../../common/view/spectralColor.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LightAndAtomsColors from "../../LightAndAtomsColors.js";
@@ -63,6 +64,7 @@ const PANEL_WIDTH: number = HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.PANEL_WIDTH;
 export type HydrogenAtomScreenViewOptions = ScreenViewOptions;
 
 export class HydrogenAtomScreenView extends ScreenView {
+  private readonly model: HydrogenAtomModel;
   private readonly atomNode: BohrAtomNode;
 
   public constructor(model: HydrogenAtomModel, providedOptions?: HydrogenAtomScreenViewOptions) {
@@ -71,6 +73,7 @@ export class HydrogenAtomScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
+    this.model = model;
 
     const strings = StringManager.getInstance().getHydrogenAtomStrings();
     const common = StringManager.getInstance().getCommonStrings();
@@ -81,6 +84,15 @@ export class HydrogenAtomScreenView extends ScreenView {
     this.atomNode.x = SCREEN_VIEW_MARGIN + ATOM_VIEW_HALF_WIDTH;
     this.atomNode.y = SCREEN_VIEW_MARGIN + ATOM_VIEW_HALF_HEIGHT;
     this.addChild(this.atomNode);
+
+    // Pauses the orbiting electron and the photons; in the frame's lower-left corner, clear of the orbits.
+    const playPauseButton = new PlayPauseButton(model.timer.isPlayingProperty, {
+      ...FLAT_BUTTON_APPEARANCE_OPTIONS,
+      radius: HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.PLAY_PAUSE_BUTTON_RADIUS,
+      left: this.atomNode.x - ATOM_VIEW_HALF_WIDTH + HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.PLAY_PAUSE_BUTTON_INSET,
+      bottom: this.atomNode.y + ATOM_VIEW_HALF_HEIGHT - HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.PLAY_PAUSE_BUTTON_INSET,
+    });
+    this.addChild(playPauseButton);
 
     const diagram = new EnergyLevelDiagramNode(model, DIAGRAM_HEIGHT);
     diagram.x = this.atomNode.x + ATOM_VIEW_HALF_WIDTH + HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.CONSTRUCTOR_X_OFFSET;
@@ -134,7 +146,14 @@ export class HydrogenAtomScreenView extends ScreenView {
       lineWrap: PANEL_WIDTH,
       visibleProperty: new DerivedProperty([model.modeProperty], (mode) => mode === HydrogenMode.ABSORPTION),
     });
-    const recaptureButton = pushButton(strings.recaptureStringProperty, () => model.recaptureElectron());
+    const autoRelaxCheckbox = checkbox(model.autoRelaxProperty, strings.autoRelaxStringProperty, PANEL_WIDTH - 24);
+    const recaptureButton = pushButton(strings.recaptureStringProperty, () => {
+      // The button is about to hide itself; hand keyboard focus to the next control that stays.
+      if (recaptureButton.isFocused()) {
+        autoRelaxCheckbox.focus();
+      }
+      model.recaptureElectron();
+    });
     recaptureButton.visibleProperty = model.ionizedProperty;
 
     const unitRadio = radioGroup(
@@ -150,7 +169,6 @@ export class HydrogenAtomScreenView extends ScreenView {
       HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS.ENERGY_UNIT_RADIO_GROUP_MAX_WIDTH,
       "horizontal",
     );
-    const autoRelaxCheckbox = checkbox(model.autoRelaxProperty, strings.autoRelaxStringProperty, PANEL_WIDTH - 24);
     const equationsCheckbox = checkbox(
       model.showEquationsProperty,
       common.showEquationsStringProperty,
@@ -306,39 +324,54 @@ export class HydrogenAtomScreenView extends ScreenView {
         return StringUtils.fillIn(pattern.value, {
           from: event.from,
           to: event.to,
-          wavelength: toSignificantFigures(nm, 3),
+          wavelength: formatLineWavelengthPlain(event.wavelength),
           color: colorNameProperties[colorName(nm)].value,
           series: seriesNames[seriesOf(Math.min(event.from, event.to))].value,
         });
       } else if (event.kind === "excited") {
         return StringUtils.fillIn(a11y.excitedStringProperty.value, { from: event.from, to: event.to });
-      } else if (event.kind === "passedThrough") {
-        return StringUtils.fillIn(a11y.passedThroughStringProperty.value, {
-          wavelength: toSignificantFigures(metersToNm(event.wavelength), 3),
+      } else if (event.kind === "passedThrough" || event.kind === "passedIonized") {
+        const pattern =
+          event.kind === "passedThrough" ? a11y.passedThroughStringProperty : a11y.passedIonizedStringProperty;
+        return StringUtils.fillIn(pattern.value, {
+          wavelength: formatLineWavelengthPlain(event.wavelength),
         });
       } else if (event.kind === "ionized") {
         return StringUtils.fillIn(a11y.ionizedEventStringProperty.value, {
-          wavelength: toSignificantFigures(metersToNm(event.wavelength), 3),
+          wavelength: formatLineWavelengthPlain(event.wavelength),
         });
       }
       return a11y.recapturedStringProperty.value;
     };
+    // A steady stream repeats the same events every fraction of a second and would flood the screen
+    // reader: skip its pass-throughs, and announce each transition once per lamp setting.
+    const announcedTransitions = new Set<string>();
+    Multilink.multilink([model.lampOnProperty, model.photonWavelengthProperty], () => announcedTransitions.clear());
     model.atomEventEmitter.addListener((event) => {
-      // A steady stream would flood the screen reader with pass-throughs; announce only real events then.
-      if (event.kind === "passedThrough" && model.lampOnProperty.value) {
-        return;
+      if (model.lampOnProperty.value) {
+        if (event.kind === "passedThrough" || event.kind === "passedIonized") {
+          return;
+        }
+        if (event.kind === "emitted" || event.kind === "absorbed") {
+          const key = `${event.from}-${event.to}`;
+          if (announcedTransitions.has(key)) {
+            return;
+          }
+          announcedTransitions.add(key);
+        }
       }
       this.addAccessibleResponse(describeEvent(event));
     });
 
     this.addChild(
       new Node({
-        pdomOrder: [controlPanel, lampPanel, clearButton, resetAllButton],
+        pdomOrder: [playPauseButton, controlPanel, lampPanel, clearButton, resetAllButton],
       }),
     );
   }
 
   public override step(dt: number): void {
-    this.atomNode.step(dt);
+    // While paused the electron stops circling but still follows a change of level.
+    this.atomNode.step(this.model.timer.scaledDt(dt));
   }
 }

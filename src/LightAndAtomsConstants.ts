@@ -90,7 +90,7 @@ export const MARKER_PAGE_KEYBOARD_STEP = 1;
  * Bond energy of a C–C single bond, kJ/mol: a reference for whether a photon carries enough
  * energy per mole to break a typical bond. Average bond enthalpy (OpenStax Chemistry 2e, Table 7.2).
  */
-export const C_C_BOND_ENERGY_KJ_PER_MOL = 348;
+export const C_C_BOND_ENERGY_KJ_PER_MOL = 345;
 
 /** Bounds of the visible band used by every screen, nm. */
 export const VISIBLE_MIN_NM = 380;
@@ -129,6 +129,13 @@ export const PHOTON_EMISSION_INTERVAL = 0.6;
 
 /** Seconds an excited electron stays up before it falls back on its own, when "Auto relax" is on. */
 export const AUTO_RELAX_DELAY = 1.5;
+
+/**
+ * Seconds within which an excited electron is back in the ground state while the lamp streams, when
+ * "Auto relax" is on. Shorter than PHOTON_EMISSION_INTERVAL, so each photon finds the atom in n = 1
+ * (a real excited state lasts only nanoseconds) instead of ionising an atom that is still excited.
+ */
+export const STREAM_RELAX_TIME = 0.5;
 
 // ── Line spectra ──────────────────────────────────────────────────────────────
 
@@ -426,12 +433,15 @@ export const HYDROGEN_ATOM_SCREEN_VIEW_SETTINGS = {
   WAVELENGTH_CONTROLS_PAGE_KEYBOARD_STEP: 10,
   /** Lamp panel spacing (px). */
   LAMP_PANEL_SPACING: 10,
+  /** Play/pause button radius (px). */
+  PLAY_PAUSE_BUTTON_RADIUS: 14,
+  /** Inset of the play/pause button from the atom frame's lower-left corner (px). */
+  PLAY_PAUSE_BUTTON_INSET: 8,
 } as const;
 
 /** Settings for hydrogen-atom/view/HydrogenSpectrumNode.ts. */
 export const HYDROGEN_SPECTRUM_NODE_SETTINGS = {
-  CONSTRUCTOR_LEFT_OFFSET: 6, // px
-  CONSTRUCTOR_BOTTOM_OFFSET: 16, // px
+  CONSTRUCTOR_BOTTOM_OFFSET: 22, // px
 
   SECTIONS_ITEM_2_WIDTH: 370, // px
   SECTIONS_ITEM_3_WIDTH: 180, // px
@@ -440,16 +450,18 @@ export const HYDROGEN_SPECTRUM_NODE_SETTINGS = {
   STRIP_HEIGHT: 44,
   /** Section gap (px). */
   SECTION_GAP: 14,
-  /** Minimum spacing between line labels, px. */
+  /** Minimum spacing between the centres of neighbouring line labels, px. */
   LABEL_MIN_SPACING: 30,
+  /** Minimum gap between the edges of neighbouring line labels, px. */
+  LABEL_MIN_GAP: 3,
   /** Sections width (px). */
   SECTIONS_WIDTH: 150,
   /** Title max width (px). */
   TITLE_MAX_WIDTH: 560,
   /** Top (px). */
-  TOP: 34,
-  /** Constructor max width (px). */
-  CONSTRUCTOR_MAX_WIDTH: 90,
+  TOP: 40,
+  /** Gap between the section names and the axis title below them (px). */
+  AXIS_TITLE_GAP: 1,
   /** Redraw line width (px). */
   REDRAW_LINE_WIDTH: 2,
 } as const;
@@ -476,6 +488,14 @@ export const PHOTON_NODE_SETTINGS = {
 export const LINE_SPECTRA_MODEL_SETTINGS = {
   /** Initial cursor wavelength, nm (the sodium D lines). */
   INITIAL_CURSOR_NM: 589,
+} as const;
+
+/** Settings for line-spectra/model/AtomicLines.ts. */
+export const ATOMIC_LINES_SETTINGS = {
+  /** Most lines listed when a gas's strongest lines are described in words. */
+  MAX_DESCRIBED_LINES: 5,
+  /** Faintest line described, relative to the gas's strongest line (dimensionless). */
+  MIN_DESCRIBED_INTENSITY: 0.1,
 } as const;
 
 /** Settings for line-spectra/view/IntensityChartNode.ts. */
@@ -688,6 +708,8 @@ export const EM_SPECTRUM_SCREEN_VIEW_SETTINGS = {
   CONTROLS_SPACING: 8,
   /** Controls max width (px). */
   CONTROLS_MAX_WIDTH: 100,
+  /** Play/pause button radius (px). */
+  PLAY_PAUSE_BUTTON_RADIUS: 14,
 } as const;
 
 /** Settings for spectrum/view/PhotonReadoutPanel.ts. */
@@ -744,8 +766,13 @@ export const SPECTRUM_SYNTHESIS_SETTINGS = {
 export const FORMAT_NUMBER_SETTINGS = {
   /** Default number of significant figures in scientific markup (digits). */
   DEFAULT_SIGNIFICANT_FIGURES: 3,
-  /** Relative tolerance when choosing a displayed unit (dimensionless). */
-  UNIT_BOUNDARY_TOLERANCE: 1e-9,
+  /**
+   * Relative tolerance when choosing a displayed unit (dimensionless). At three significant figures
+   * 999.5 nm already rounds to 1.00 µm.
+   */
+  UNIT_BOUNDARY_TOLERANCE: 5e-4,
+  /** Smallest magnitude written in fixed notation; smaller numbers use scientific notation. */
+  MIN_FIXED_VALUE: 0.01,
 } as const;
 
 LightAndAtomsNamespace.register("LightAndAtomsConstants", {

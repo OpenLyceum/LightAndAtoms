@@ -86,6 +86,9 @@ export class LineSpectraModel implements TModel {
   /** Emission spectrum of the absorption cell's gas, for the comparison strip. */
   public readonly comparisonSpectrumProperty: TReadOnlyProperty<SampledSpectrum>;
 
+  /** Whether the comparison strip is shown: only for white light through a gas, when asked for. */
+  public readonly comparisonVisibleProperty: TReadOnlyProperty<boolean>;
+
   /** Emission spectrum of the reference gas, or null. */
   public readonly referenceSpectrumProperty: TReadOnlyProperty<SampledSpectrum | null>;
 
@@ -120,6 +123,11 @@ export class LineSpectraModel implements TModel {
 
     this.comparisonSpectrumProperty = new DerivedProperty([this.tubeElementProperty], (element) =>
       emissionSpectrum(element.features),
+    );
+
+    this.comparisonVisibleProperty = new DerivedProperty(
+      [this.sourceTypeProperty, this.showEmissionComparisonProperty],
+      (sourceType, show) => sourceType === SourceType.ABSORPTION && show,
     );
 
     this.referenceSpectrumProperty = new DerivedProperty([this.referenceElementProperty], (element) =>

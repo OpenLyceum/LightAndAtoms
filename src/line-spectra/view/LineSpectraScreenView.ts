@@ -9,7 +9,7 @@ import { LINE_SPECTRA_SCREEN_VIEW_SETTINGS } from "../../LightAndAtomsConstants.
  */
 
 import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { linear, roundSymmetric, toFixed } from "scenerystack/dot";
+import { linear, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
@@ -18,7 +18,6 @@ import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/LightAndAtomsButtonOptions.js";
 import { LIGHT_AND_ATOMS_NUMBER_CONTROL_OPTIONS } from "../../common/LightAndAtomsControlOptions.js";
 import { LightAndAtomsPanel } from "../../common/LightAndAtomsPanel.js";
-import { sampleAt } from "../../common/model/SpectrumSynthesis.js";
 import { checkbox, comboBox, heading, label, labeled, radioGroup } from "../../common/view/ControlFactory.js";
 import { SpectrumMarkerNode } from "../../common/view/SpectrumMarkerNode.js";
 import { SpectrumStripNode } from "../../common/view/SpectrumStripNode.js";
@@ -38,6 +37,7 @@ import {
 import { type ElementSpectrum, FLAME_ELEMENTS, TUBE_ELEMENTS } from "../model/AtomicLines.js";
 import type { LineSpectraModel } from "../model/LineSpectraModel.js";
 import { SourceType } from "../model/SourceType.js";
+import { cursorValueDependencies, cursorValueText } from "./cursorValueText.js";
 import { elementNameProperty } from "./elementNames.js";
 import { IntensityChartNode } from "./IntensityChartNode.js";
 import { LineSpectraScreenSummaryContent } from "./LineSpectraScreenSummaryContent.js";
@@ -200,10 +200,7 @@ export class LineSpectraScreenView extends ScreenView {
 
     // Comparison (absorption mode) and reference strips share one row below the eyepiece.
     const rowTop = eyepieceTop + EYEPIECE_HEIGHT + 8;
-    const comparisonVisibleProperty = new DerivedProperty(
-      [model.sourceTypeProperty, model.showEmissionComparisonProperty],
-      (sourceType, show) => sourceType === SourceType.ABSORPTION && show,
-    );
+    const comparisonVisibleProperty = model.comparisonVisibleProperty;
     const comparisonLabel = smallLabel(strings.emissionOfGasStringProperty);
     comparisonLabel.left = SPECTRUM_LEFT;
     comparisonLabel.top = rowTop;
@@ -281,12 +278,8 @@ export class LineSpectraScreenView extends ScreenView {
       keyboardStep: CURSOR_KEYBOARD_STEP_NM,
       shiftKeyboardStep: CURSOR_SHIFT_KEYBOARD_STEP_NM,
       pageKeyboardStep: CURSOR_PAGE_KEYBOARD_STEP_NM,
-      createAriaValueText: (nm) =>
-        StringUtils.fillIn(a11y.cursorValueStringProperty.value, {
-          value: toFixed(nm, 1),
-          intensity: roundSymmetric(100 * sampleAt(model.spectrumProperty.value, nm)),
-        }),
-      ariaValueDependencies: [a11y.cursorValueStringProperty, model.spectrumProperty],
+      createAriaValueText: (nm) => cursorValueText(model, nm),
+      ariaValueDependencies: cursorValueDependencies(model),
       accessibleName: a11y.cursorStringProperty,
       accessibleHelpText: a11y.cursorHelpStringProperty,
     });

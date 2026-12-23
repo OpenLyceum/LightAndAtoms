@@ -16,9 +16,10 @@ import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { linear } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Node, Path, Rectangle, RichText, type TColor } from "scenerystack/scenery";
-import { PhetFont, VisibleColor } from "scenerystack/scenery-phet";
+import { PhetFont } from "scenerystack/scenery-phet";
 import { metersToNm } from "../../common/model/PhotonUtils.js";
 import { formatWavelength } from "../../common/view/formatReadouts.js";
+import { isVisible, wavelengthColor } from "../../common/view/spectralColor.js";
 import LightAndAtomsColors from "../../LightAndAtomsColors.js";
 import { FONT_SIZE, LOG_WAVELENGTH_RANGE } from "../../LightAndAtomsConstants.js";
 import type { PhotonState } from "../model/EMSpectrumModel.js";
@@ -105,9 +106,7 @@ export class WaveNode extends Node {
     const multilink = Multilink.multilink([titleProperty, photon.wavelengthProperty], (title, wavelength) => {
       caption.string = `${title}: ${formatWavelength(wavelength)}`;
       const nm = metersToNm(wavelength);
-      this.wavePath.stroke = VisibleColor.isVisibleWavelength(nm)
-        ? VisibleColor.wavelengthToColor(nm)
-        : LightAndAtomsColors.invisibleWaveColorProperty;
+      this.wavePath.stroke = isVisible(nm) ? wavelengthColor(nm) : LightAndAtomsColors.invisibleWaveColorProperty;
     });
 
     this.children = [box, this.wavePath, caption];

@@ -9,13 +9,18 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
-import { formatNumberPlain, formatWavelength, UNIT_STRING_DEPENDENCIES } from "../../common/view/formatReadouts.js";
+import {
+  formatNumberPlain,
+  formatWavelength,
+  frequencyUnitPlain,
+  UNIT_STRING_DEPENDENCIES,
+} from "../../common/view/formatReadouts.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EMSpectrumModel } from "../model/EMSpectrumModel.js";
 import { regionStringProperty } from "./regionStrings.js";
 
 export class EMSpectrumScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: EMSpectrumModel) {
+  public constructor(model: EMSpectrumModel, inverseSecondsProperty: TReadOnlyProperty<boolean>) {
     const strings = StringManager.getInstance().getEMSpectrumStrings();
     const a11y = StringManager.getInstance().getEMSpectrumA11yStrings();
     const { photon1, photon2 } = model;
@@ -26,6 +31,7 @@ export class EMSpectrumScreenSummaryContent extends ScreenSummaryContent {
         photon1.wavelengthProperty,
         photon2.wavelengthProperty,
         model.compareProperty,
+        inverseSecondsProperty,
         a11y.currentDetailsStringProperty,
         a11y.currentDetailsCompareStringProperty,
         ...Object.values(strings.regions),
@@ -36,6 +42,7 @@ export class EMSpectrumScreenSummaryContent extends ScreenSummaryContent {
           wavelength: formatWavelength(photon1.wavelengthProperty.value),
           region: regionStringProperty(photon1.regionProperty.value.id).value,
           frequency: formatNumberPlain(photon1.frequencyProperty.value),
+          frequencyUnit: frequencyUnitPlain(inverseSecondsProperty.value),
           energy: formatNumberPlain(photon1.energyProperty.value),
           molar: formatNumberPlain(photon1.molarEnergyProperty.value),
         });

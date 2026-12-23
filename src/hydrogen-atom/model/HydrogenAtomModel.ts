@@ -12,8 +12,8 @@ import { HYDROGEN_ATOM_MODEL_SETTINGS } from "../../LightAndAtomsConstants.js";
  *    records a dark line; any other photon passes straight through. A photon energetic enough to
  *    free the electron ionises the atom.
  *
- * With "auto relax" on, an excited electron falls back after AUTO_RELAX_DELAY to a randomly chosen
- * lower level, re-emitting in a random direction. That is why an absorption line is dark: the
+ * With "auto relax" on (the default in absorption mode only), an excited electron falls back after
+ * AUTO_RELAX_DELAY, or within STREAM_RELAX_TIME while the lamp streams, to a randomly chosen lower level, re-emitting in a random direction. That is why an absorption line is dark: the
  * absorbed light is re-emitted, but not toward the observer.
  *
  * Photon positions are in the atom view's frame: px, with the nucleus at the origin.
@@ -34,6 +34,7 @@ import { dotRandom, Range, Vector2 } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { findAbsorptionTarget, ionizes, transitionEnergy, transitionWavelength } from "../../common/model/Bohr.js";
 import { nmToMeters } from "../../common/model/PhotonUtils.js";
+import { TimeModel } from "../../common/TimeModel.js";
 import {
   ABSORPTION_TOLERANCE,
   AUTO_RELAX_DELAY,
@@ -46,6 +47,7 @@ import {
   PHOTON_SPEED,
   PHOTON_UV_RANGE_NM,
   PHOTON_VISIBLE_RANGE_NM,
+  STREAM_RELAX_TIME,
 } from "../../LightAndAtomsConstants.js";
 import { EnergyUnit } from "./EnergyUnit.js";
 import { HydrogenMode } from "./HydrogenMode.js";
@@ -65,6 +67,8 @@ export type Photon = {
   readonly wavelength: number;
   /** Incoming (from the lamp) photons can interact once; emitted photons never interact. */
   readonly incoming: boolean;
+  /** Fired by the steady stream rather than by "Fire one photon". */
+  readonly stream: boolean;
   /** Set once an incoming photon has crossed the nucleus and passed through. */
   passed: boolean;
 };
@@ -81,7 +85,7 @@ export type RecordedLine = {
 export type AtomEvent =
   | { readonly kind: "emitted" | "absorbed"; readonly from: number; readonly to: number; readonly wavelength: number }
   | { readonly kind: "excited"; readonly from: number; readonly to: number }
-  | { readonly kind: "passedThrough"; readonly wavelength: number }
+  | { readonly kind: "passedThrough" | "passedIonized"; readonly wavelength: number }
   | { readonly kind: "ionized"; readonly from: number; readonly wavelength: number }
   | { readonly kind: "recaptured" };
 
@@ -104,8 +108,14 @@ export class HydrogenAtomModel implements TModel {
   /** Whether the electron has been knocked free. */
   public readonly ionizedProperty = new BooleanProperty(false);
 
-  /** Whether an excited electron falls back on its own. */
-  public readonly autoRelaxProperty = new BooleanProperty(true);
+  /**
+   * Whether an excited electron falls back on its own. Off in emission mode, where the student chooses
+   * each drop; switching to absorption mode turns it on, so that the atom re-emits.
+   */
+  public readonly autoRelaxProperty = new BooleanProperty(false);
+
+  /** Play/pause clock for the atom and its photons; starts playing. */
+  public readonly timer = new TimeModel({ initiallyPlaying: true });
 
   /** Units of the energy-level labels and equations. */
   public readonly energyUnitProperty = new EnumerationProperty(EnergyUnit.JOULES);
@@ -148,6 +158,9 @@ export class HydrogenAtomModel implements TModel {
   /** Seconds the electron has spent in its current excited level. */
   private timeInLevel = 0;
 
+  /** Seconds since the electron was last excited, through any drops to lower excited levels. */
+  private timeExcited = 0;
+
   /** Seconds since the lamp last fired. */
   private timeSinceLampFired = 0;
 
@@ -164,7 +177,10 @@ export class HydrogenAtomModel implements TModel {
     );
 
     // Switching mode starts a fresh experiment: ground state, empty spectrum.
-    this.modeProperty.lazyLink(() => this.resetAtom());
+    this.modeProperty.lazyLink((mode) => {
+      this.autoRelaxProperty.value = mode === HydrogenMode.ABSORPTION;
+      this.resetAtom();
+    });
   }
 
   /** The wavelength property behind a region's control. */
@@ -190,6 +206,7 @@ export class HydrogenAtomModel implements TModel {
     } else if (this.modeProperty.value === HydrogenMode.EMISSION) {
       this.levelProperty.value = n;
       this.timeInLevel = 0;
+      this.timeExcited = 0;
       this.atomEventEmitter.emit({ kind: "excited", from: level, to: n });
     }
   }
@@ -199,13 +216,15 @@ export class HydrogenAtomModel implements TModel {
     return !ionized && n !== level && (n < level || mode === HydrogenMode.EMISSION);
   }
 
-  /** Fires one photon from the lamp at the atom. */
-  public firePhoton(): void {
+  /** Fires one photon from the lamp at the atom. The next stream photon waits a full interval after it. */
+  public firePhoton(stream = false): void {
+    this.timeSinceLampFired = 0;
     this.photons.push({
       position: new Vector2(-ATOM_VIEW_HALF_WIDTH, 0),
       direction: new Vector2(1, 0),
       wavelength: nmToMeters(this.photonWavelengthProperty.value),
       incoming: true,
+      stream,
       passed: false,
     });
   }
@@ -233,6 +252,7 @@ export class HydrogenAtomModel implements TModel {
     this.photons.clear();
     this.clearSpectrum();
     this.timeInLevel = 0;
+    this.timeExcited = 0;
     this.timeSinceLampFired = 0;
   }
 
@@ -242,6 +262,7 @@ export class HydrogenAtomModel implements TModel {
     this.energyUnitProperty.reset();
     this.showEquationsProperty.reset();
     this.photonRegionProperty.reset();
+    this.timer.reset();
     this.ultravioletWavelengthProperty.reset();
     this.visibleWavelengthProperty.reset();
     this.infraredWavelengthProperty.reset();
@@ -249,15 +270,24 @@ export class HydrogenAtomModel implements TModel {
   }
 
   public step(dt: number): void {
+    this.timer.step(dt);
+    if (!this.timer.isPlayingProperty.value) {
+      return;
+    }
+
     if (this.lampOnProperty.value && this.modeProperty.value === HydrogenMode.ABSORPTION) {
       this.timeSinceLampFired += dt;
       if (this.timeSinceLampFired >= PHOTON_EMISSION_INTERVAL) {
-        this.timeSinceLampFired = 0;
-        this.firePhoton();
+        this.firePhoton(true);
       }
     }
 
-    // Move photons; an incoming one interacts when it reaches the nucleus.
+    this.movePhotons(dt);
+    this.relax(dt);
+  }
+
+  /** Moves the photons; an incoming one interacts when it reaches the nucleus. */
+  private movePhotons(dt: number): void {
     const departed: Photon[] = [];
     for (const photon of this.photons) {
       const before = photon.position.x;
@@ -278,21 +308,42 @@ export class HydrogenAtomModel implements TModel {
     if (departed.length > 0) {
       this.photons.removeAll(departed);
     }
+  }
 
-    // Spontaneous emission.
+  /** Spontaneous emission: an excited electron falls once it has been in its level long enough. */
+  private relax(dt: number): void {
     const level = this.levelProperty.value;
     if (this.autoRelaxProperty.value && !this.ionizedProperty.value && level > 1) {
       this.timeInLevel += dt;
-      if (this.timeInLevel >= AUTO_RELAX_DELAY) {
-        this.emit(level, 1 + Math.floor(dotRandom.nextDouble() * (level - 1)));
+      this.timeExcited += dt;
+      const streaming = this.isStreamArriving();
+      if (this.timeInLevel >= (streaming ? this.streamRelaxDelay(level) : AUTO_RELAX_DELAY)) {
+        // A cascade that has used up the stream's relaxation time ends in the ground state.
+        const outOfTime = streaming && this.timeExcited >= STREAM_RELAX_TIME;
+        this.emit(level, outOfTime ? 1 : 1 + Math.floor(dotRandom.nextDouble() * (level - 1)));
       }
     }
+  }
+
+  /** Whether stream photons are still on their way to the atom, or will be. */
+  private isStreamArriving(): boolean {
+    return this.lampOnProperty.value || this.photons.some((photon) => photon.stream && !photon.passed);
+  }
+
+  /**
+   * Seconds the electron stays in this excited level during a stream: an equal share, among the levels
+   * it might still pass through, of what was left of STREAM_RELAX_TIME when it arrived here.
+   */
+  private streamRelaxDelay(level: number): number {
+    const timeLeftOnArrival = STREAM_RELAX_TIME - (this.timeExcited - this.timeInLevel);
+    return Math.max(0, timeLeftOnArrival) / (level - 1);
   }
 
   /** Absorbs or ionises with an incoming photon; returns true if the photon was used up. */
   private interact(photon: Photon): boolean {
     photon.passed = true;
     if (this.ionizedProperty.value) {
+      this.atomEventEmitter.emit({ kind: "passedIonized", wavelength: photon.wavelength });
       return false;
     }
     const level = this.levelProperty.value;
@@ -300,6 +351,7 @@ export class HydrogenAtomModel implements TModel {
     if (target !== null) {
       this.levelProperty.value = target;
       this.timeInLevel = 0;
+      this.timeExcited = 0;
       const wavelength = transitionWavelength(level, target);
       this.recordLine(target, level, wavelength);
       this.lastTransitionProperty.value = {
@@ -331,6 +383,7 @@ export class HydrogenAtomModel implements TModel {
       direction: Vector2.createPolar(1, angle),
       wavelength,
       incoming: false,
+      stream: false,
       passed: true,
     });
     // Emission mode records bright lines. In absorption mode, re-emission goes in every direction,

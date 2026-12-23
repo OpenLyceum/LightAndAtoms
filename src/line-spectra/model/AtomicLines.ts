@@ -19,6 +19,7 @@
  */
 
 import type { SpectralFeature } from "../../common/model/SpectrumSynthesis.js";
+import { ATOMIC_LINES_SETTINGS } from "../../LightAndAtomsConstants.js";
 
 /** Shorthand for an atomic line. */
 function line(wavelength: number, intensity: number): SpectralFeature {
@@ -147,30 +148,31 @@ const MERCURY: ElementSpectrum = {
 const ARGON: ElementSpectrum = {
   id: "argon",
   symbol: "Ar",
-  // Neutral-atom (Ar I) red lines plus the ion (Ar II) blue lines that give the tube its lavender glow.
+  // Neutral-atom (Ar I) lines, strongest in the red and violet, plus weak ion (Ar II) blue lines. The
+  // lines beyond 690 nm hardly affect the eye, so the violet and orange lines set the lavender glow.
   features: [
-    line(415.86, 0.2),
-    line(419.83, 0.1),
+    line(415.86, 0.21),
+    line(419.83, 0.09),
     line(420.07, 0.15),
-    line(425.94, 0.1),
-    line(427.22, 0.08),
-    line(434.81, 0.15),
-    line(442.6, 0.06),
-    line(454.51, 0.09),
-    line(458.99, 0.06),
-    line(460.96, 0.12),
-    line(465.79, 0.07),
-    line(472.69, 0.09),
-    line(476.49, 0.12),
-    line(480.6, 0.15),
-    line(484.78, 0.07),
-    line(487.99, 0.18),
-    line(496.51, 0.07),
-    line(514.53, 0.06),
-    line(555.87, 0.06),
-    line(603.21, 0.05),
-    line(696.54, 0.6),
-    line(706.72, 0.5),
+    line(425.94, 0.09),
+    line(427.22, 0.07),
+    line(434.81, 0.12),
+    line(442.6, 0.02),
+    line(454.51, 0.03),
+    line(458.99, 0.02),
+    line(460.96, 0.03),
+    line(465.79, 0.02),
+    line(472.69, 0.03),
+    line(476.49, 0.03),
+    line(480.6, 0.03),
+    line(484.78, 0.02),
+    line(487.99, 0.04),
+    line(496.51, 0.02),
+    line(514.53, 0.02),
+    line(555.87, 0.12),
+    line(603.21, 0.2),
+    line(696.54, 0.8),
+    line(706.72, 0.7),
     line(714.7, 0.1),
     line(727.29, 0.3),
     line(738.4, 0.5),
@@ -213,7 +215,7 @@ const LITHIUM: ElementSpectrum = {
 const POTASSIUM: ElementSpectrum = {
   id: "potassium",
   symbol: "K",
-  // The strong resonance doublet is at the red edge of vision; the violet pair adds the lilac.
+  // The strong resonance doublet is at the red edge of vision; the violet pair colours the glow.
   features: [line(404.41, 0.15), line(404.72, 0.1), line(766.49, 1), line(769.9, 0.6)],
 };
 
@@ -261,6 +263,16 @@ const COPPER: ElementSpectrum = {
     band(535, 1, 8),
   ],
 };
+
+/** Wavelengths (nm, ascending) of an element's few strongest lines, for describing its spectrum in words. */
+export function strongestLines(element: ElementSpectrum): number[] {
+  return element.features
+    .filter((feature) => feature.intensity >= ATOMIC_LINES_SETTINGS.MIN_DESCRIBED_INTENSITY)
+    .sort((a, b) => b.intensity - a.intensity)
+    .slice(0, ATOMIC_LINES_SETTINGS.MAX_DESCRIBED_LINES)
+    .map((feature) => feature.wavelength)
+    .sort((a, b) => a - b);
+}
 
 /** Gases available in discharge tubes, in the order they are listed. */
 export const TUBE_ELEMENTS: readonly ElementSpectrum[] = [HYDROGEN, HELIUM, NEON, SODIUM, MERCURY, ARGON, KRYPTON];

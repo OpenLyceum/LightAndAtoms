@@ -30,7 +30,7 @@ energy matches a gap between levels; and that is why each element has its own li
 | Rydberg constant for hydrogen | R_H | 1.096 775 8 × 10⁷ m⁻¹ | CODATA 2018 R_∞ with the reduced-mass correction R_∞ / (1 + mₑ/mₚ) |
 | Hydrogen ionisation energy | h c R_H | 2.179 × 10⁻¹⁸ J (13.6 eV) | derived |
 | Wien constant | b | 2.897 771 955 × 10⁻³ m·K | CODATA 2018 |
-| C–C bond energy (comparison only) | | 348 kJ/mol | OpenStax *Chemistry 2e*, Table 7.2 |
+| C–C bond energy (comparison only) | | 345 kJ/mol | OpenStax *Chemistry 2e*, Table 7.2 |
 
 The equations panels show h, c, N_A and R_H to four significant figures and results to three, as
 textbooks print them.
@@ -40,10 +40,11 @@ textbooks print them.
 **Quantities.** The marker sets log₁₀(λ / m) between −13 (0.1 pm) and 3 (1 km). The screen derives
 
 - ν = c / λ, in Hz (or s⁻¹, a preference),
-- E = hν = hc / λ per photon, in J and eV,
-- E × N_A, the energy of one mole of photons, in kJ/mol, compared with a C–C bond (348 kJ/mol): a
-  UV photon carries more than a bond's worth per mole, a visible or infrared photon less. This is
-  the reason UV light damages molecules.
+- E = hν = hc / λ per photon, in J,
+- E × N_A, the energy of one mole of photons, in kJ/mol, compared with a C–C bond (345 kJ/mol):
+  photons shorter than about 347 nm carry more than a bond's worth per mole; longer ones, including
+  the longest UV (such as the 365 nm black light), visible and infrared, carry less. This is the
+  reason most UV light can damage molecules.
 
 **Regions** (boundaries are conventions; they follow OpenStax *Chemistry 2e*, Figure 6.3): gamma
 < 10 pm < X-ray < 10 nm < ultraviolet < 380 nm < visible < 750 nm < infrared < 1 mm < microwave
@@ -97,14 +98,20 @@ The lamp's wavelength control has three ranges (UV 90–380 nm, visible 380–75
 are absorbed; visible Balmer photons are absorbed only by an atom already in n = 2. That surprises
 students, and it is true of cool hydrogen.
 
-**Auto relax** (on by default): an excited electron falls after 1.5 s to a lower level chosen
-uniformly at random (real branching ratios differ), emitting in a random direction. In absorption
+**Auto relax** (off in emission mode, where the student chooses each drop; switched on when
+absorption mode is chosen): an excited electron falls after 1.5 s to a lower level chosen uniformly
+at random (real branching ratios differ), emitting in a random direction. While the lamp's steady
+stream is on, the electron is back in n = 1 within 0.5 s, before the next photon arrives 0.6 s later,
+so a Lyman line is absorbed and re-emitted over and over. (A real excited state lasts nanoseconds, so
+in ordinary light the atom is almost never hit while excited.) With auto relax off, or with single
+photons fired in quick succession, a second photon can still reach an excited atom: that is how to see
+visible (Balmer) absorption from n = 2, or ionise from an excited level. In absorption
 mode this re-emission is **not** recorded: it goes in every direction, so it does not fill in the
 dark line an observer looking at the lamp sees.
 
 **Wavelengths here are vacuum wavelengths** (Hα = 656.47 nm). Tables of the Balmer lines usually
 give air wavelengths (Hα = 656.28 nm), as the Line Spectra screen does. The screen shows three
-significant figures (656 nm), which hides the difference.
+significant figures (656 nm, and 1.09 µm rather than 1094 nm), which hides the difference.
 
 **Spectrum display.** Three panels: UV 90–130 nm (linear; the Lyman lines), visible 380–750 nm
 (linear), IR 750–8000 nm (logarithmic, so Paschen 1.09–1.88 µm, Brackett 2.63 and 4.05 µm and
@@ -138,7 +145,7 @@ bands from Earth's atmosphere. Depths are qualitative.
 
 **Line data.** Atomic lines are air wavelengths from the NIST Atomic Spectra Database
 (physics.nist.gov/asd), rounded to 0.01 nm: H (Balmer), He, Ne, Na, Hg, Ar (Ar I red lines plus the
-Ar II blue lines that colour the tube), Kr, Li, K. **Relative intensities are approximate**,
+Ar II blue lines), Kr, Li, K. **Relative intensities are approximate**,
 chosen to give the appearance of each source through a hand spectroscope (strongest visible line
 = 1); NIST intensities depend on the source and are not comparable between elements, so they were
 used only to rank lines within an element.
@@ -148,7 +155,8 @@ used only to rank lines within an element.
 approximate band-head positions (Pearse & Gaydon, *The Identification of Molecular Spectra*), plus
 the atomic resonance lines (Ca 422.7, Sr 460.7, Ba 553.5 nm, Cu 510.6/515.3/521.8 nm). They are
 qualitative. Potassium's lilac is its 766.5/769.9 nm doublet at the red edge of vision plus a weak
-violet pair at 404.4/404.7 nm.
+violet pair at 404.4/404.7 nm. The eye is so insensitive at 766 nm that the computed flame colour is
+violet, deeper than the pale lilac of a real flame, whose own faint glow is not modelled.
 
 **Perceived colour.** The glow of a tube, flame, bulb or the Sun is computed from its spectrum:
 integrate against the CIE 1931 colour-matching functions (Wyman, Sloan & Shirley 2013 fits), convert
@@ -158,7 +166,9 @@ VisibleColor table.
 
 **Mystery tube.** One gas (or two distinct gases, at the harder level) drawn at random from the
 seven tube gases; a new tube never repeats the previous set. The answer is correct when the ticked
-gases equal the set exactly. The score counts each tube once.
+gases equal the set exactly. The score is
+correct answers / checks: each wrong guess checked counts as an attempt, checking the same guess again
+does not, and a tube that has been solved is not scored again.
 
 ## Simplifications at a glance
 

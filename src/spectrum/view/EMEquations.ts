@@ -7,8 +7,8 @@
  */
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
-import { toScientificMarkup, toSignificantFigures } from "../../common/model/formatNumber.js";
-import { frequencyUnit, UNIT_STRING_DEPENDENCIES } from "../../common/view/formatReadouts.js";
+import { toScientificMarkup } from "../../common/model/formatNumber.js";
+import { formatNumberMarkup, frequencyUnit, UNIT_STRING_DEPENDENCIES } from "../../common/view/formatReadouts.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { AVOGADRO_CONSTANT, PLANCK_CONSTANT, SPEED_OF_LIGHT } from "../../LightAndAtomsConstants.js";
 import type { PhotonState } from "../model/EMSpectrumModel.js";
@@ -38,7 +38,7 @@ export function createEMEquationLines(
       const lambda = toScientificMarkup(wavelength);
       const nu = toScientificMarkup(frequency);
       const e = toScientificMarkup(energy);
-      const molar = molarKJ >= 0.01 && molarKJ < 1e5 ? toSignificantFigures(molarKJ, 3) : toScientificMarkup(molarKJ);
+      const molar = formatNumberMarkup(molarKJ);
       const kjPerMol = units.kilojoulesPerMoleStringProperty.value;
       return [
         `ν = <i>c</i> / λ = (${c} m/s) / (${lambda} m) = <b>${nu} ${fUnit}</b>`,

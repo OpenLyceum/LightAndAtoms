@@ -8,13 +8,14 @@
 import {
   BasicActionsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
+  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 
 export class HydrogenAtomKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [new SliderControlsKeyboardHelpSection()],
+      [new SliderControlsKeyboardHelpSection(), new TimeControlsKeyboardHelpSection()],
       [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
     );
   }

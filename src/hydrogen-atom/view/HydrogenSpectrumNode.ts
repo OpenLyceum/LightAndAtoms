@@ -6,16 +6,17 @@ import { HYDROGEN_SPECTRUM_NODE_SETTINGS } from "../../LightAndAtomsConstants.js
  * series lies), visible (380–750 nm, the Balmer lines) and infrared (750–8000 nm on a log scale, so
  * Paschen, Brackett and Pfund all fit). In emission mode the lines are bright on black; in absorption
  * mode they are dark gaps in the lamp's light. Each line is labelled with its wavelength when there
- * is room.
+ * is room (in µm from 1000 nm up, to keep three significant figures).
  */
 
 import { DerivedProperty, Multilink, Property } from "scenerystack/axon";
 import { linear } from "scenerystack/dot";
 import { Line, Node, Rectangle, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
-import { toSignificantFigures } from "../../common/model/formatNumber.js";
+import { readableLength, toSignificantFigures } from "../../common/model/formatNumber.js";
 import { metersToNm } from "../../common/model/PhotonUtils.js";
 import { flatSpectrum } from "../../common/model/SpectrumSynthesis.js";
+import { formatWavelength } from "../../common/view/formatReadouts.js";
 import { SpectrumStripNode } from "../../common/view/SpectrumStripNode.js";
 import { wavelengthColor } from "../../common/view/spectralColor.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -27,8 +28,9 @@ import { HydrogenMode } from "../model/HydrogenMode.js";
 const STRIP_HEIGHT: number = HYDROGEN_SPECTRUM_NODE_SETTINGS.STRIP_HEIGHT;
 const SECTION_GAP: number = HYDROGEN_SPECTRUM_NODE_SETTINGS.SECTION_GAP;
 const LABEL_FONT = new PhetFont(FONT_SIZE.tiny);
-/** Minimum spacing between line labels, px. */
+/** Minimum spacing between line labels: centre to centre, and edge to edge, px. */
 const LABEL_MIN_SPACING: number = HYDROGEN_SPECTRUM_NODE_SETTINGS.LABEL_MIN_SPACING;
+const LABEL_MIN_GAP: number = HYDROGEN_SPECTRUM_NODE_SETTINGS.LABEL_MIN_GAP;
 
 type Section = {
   readonly minNm: number;
@@ -147,15 +149,19 @@ export class HydrogenSpectrumNode extends Node {
       }
       x += section.width + SECTION_GAP;
     });
-    this.addChild(
-      new Text(common.wavelengthNmStringProperty, {
-        font: LABEL_FONT,
-        fill: LightAndAtomsColors.mutedTextColorProperty,
-        left: x - SECTION_GAP + HYDROGEN_SPECTRUM_NODE_SETTINGS.CONSTRUCTOR_LEFT_OFFSET,
-        top: top + STRIP_HEIGHT + 2,
-        maxWidth: HYDROGEN_SPECTRUM_NODE_SETTINGS.CONSTRUCTOR_MAX_WIDTH,
-      }),
-    );
+    // Under the strips rather than beside them, where the lamp panel can cover it.
+    const stripsWidth = x - SECTION_GAP;
+    const axisTitleTop = this.bottom + HYDROGEN_SPECTRUM_NODE_SETTINGS.AXIS_TITLE_GAP;
+    const axisTitle = new Text(common.wavelengthNmStringProperty, {
+      font: LABEL_FONT,
+      fill: LightAndAtomsColors.mutedTextColorProperty,
+      maxWidth: stripsWidth,
+    });
+    axisTitle.boundsProperty.link(() => {
+      axisTitle.centerX = stripsWidth / 2;
+      axisTitle.top = axisTitleTop;
+    });
+    this.addChild(axisTitle);
 
     const lineLayer = new Node();
     this.addChild(lineLayer);
@@ -182,6 +188,7 @@ export class HydrogenSpectrumNode extends Node {
       const absorption = isAbsorptionProperty.value;
       const lines: RecordedLine[] = [...model.recordedLines].sort((a, b) => a.wavelength - b.wavelength);
       let lastLabelX = Number.NEGATIVE_INFINITY;
+      let lastLabelRight = Number.NEGATIVE_INFINITY;
       for (const recorded of lines) {
         const nm = metersToNm(recorded.wavelength);
         const lineX = nmToX(nm);
@@ -195,16 +202,19 @@ export class HydrogenSpectrumNode extends Node {
             lineWidth: HYDROGEN_SPECTRUM_NODE_SETTINGS.REDRAW_LINE_WIDTH,
           }),
         );
-        if (lineX - lastLabelX >= LABEL_MIN_SPACING) {
-          lineLayer.addChild(
-            new Text(toSignificantFigures(nm, 3), {
-              font: LABEL_FONT,
-              fill: LightAndAtomsColors.textColorProperty,
-              centerX: lineX,
-              bottom: top - 2,
-            }),
-          );
+        const inNanometers = readableLength(recorded.wavelength).unit === "nm";
+        const label = new Text(inNanometers ? toSignificantFigures(nm, 3) : formatWavelength(recorded.wavelength), {
+          font: LABEL_FONT,
+          fill: LightAndAtomsColors.textColorProperty,
+          centerX: lineX,
+          bottom: top - 2,
+        });
+        if (lineX - lastLabelX >= LABEL_MIN_SPACING && label.left - lastLabelRight >= LABEL_MIN_GAP) {
+          lineLayer.addChild(label);
           lastLabelX = lineX;
+          lastLabelRight = label.right;
+        } else {
+          label.dispose();
         }
       }
     };
@@ -215,7 +225,7 @@ export class HydrogenSpectrumNode extends Node {
     // The title row sits above the line labels, with Clear at its right end.
     title.bottom = top - HYDROGEN_SPECTRUM_NODE_SETTINGS.CONSTRUCTOR_BOTTOM_OFFSET;
     this.addChild(clearButton);
-    clearButton.right = x - SECTION_GAP;
+    clearButton.right = stripsWidth;
     clearButton.centerY = title.centerY;
   }
 }

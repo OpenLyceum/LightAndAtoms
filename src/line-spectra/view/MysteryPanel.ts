@@ -52,9 +52,13 @@ export class MysteryPanel extends LightAndAtomsPanel {
       children: guessCheckboxes,
     });
 
-    const anyGuessProperty = DerivedProperty.deriveAny([...mystery.guessProperties.values()], () => mystery.hasGuess());
+    // Nothing to check without a guess, or until a checked guess changes.
+    const canCheckProperty = DerivedProperty.deriveAny(
+      [mystery.feedbackProperty, ...mystery.guessProperties.values()],
+      () => mystery.hasGuess() && mystery.feedbackProperty.value === "none",
+    );
     const checkButton = pushButton(strings.checkStringProperty, () => mystery.check());
-    checkButton.enabledProperty = anyGuessProperty;
+    checkButton.enabledProperty = canCheckProperty;
     const newButton = pushButton(strings.newMysteryStringProperty, () => mystery.newMystery());
 
     const feedback = new Text("", { font: new PhetFont({ size: FONT_SIZE.label, weight: "bold" }), maxWidth: width });

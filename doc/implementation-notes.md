@@ -50,12 +50,21 @@ data; to change a flame colour, change `AtomicLines.ts`.
 
 **Hydrogen events.** `HydrogenAtomModel.atomEventEmitter` reports every emission, absorption,
 excitation, pass-through, ionisation and recapture. The view turns them into
-`addAccessibleResponse` announcements; pass-throughs are muted during a steady stream so the
-screen reader is not flooded. Photons live in a model `ObservableArray`; `BohrAtomNode` keeps a
+`addAccessibleResponse` announcements; during a steady stream pass-throughs are muted and
+each transition is announced once per lamp setting, so the screen reader is not flooded. Photons live in a model `ObservableArray`; `BohrAtomNode` keeps a
 `Map<Photon, PhotonNode>` in sync through the add/remove listeners and moves the nodes in `step`.
 
 **Mode switch resets the atom.** Changing Emission ↔ Absorption calls `resetAtom()` (ground state,
-no photons, empty spectrum), because bright and dark lines mean different things.
+no photons, empty spectrum), because bright and dark lines mean different things. It also sets auto
+relax: off for emission (the student chooses the drops), on for absorption (the atom must re-emit).
+
+**Relaxation during a stream.** Stream photons arrive `PHOTON_EMISSION_INTERVAL` apart. While any are
+on their way, `HydrogenAtomModel` shares `STREAM_RELAX_TIME` (shorter) among the levels of the cascade,
+so the electron is always back in n = 1 when the next photon arrives; otherwise any Lyman photon would
+ionise the excited atom.
+
+**Pausing.** `EMSpectrumModel` and `HydrogenAtomModel` each compose a `TimeModel`; a `PlayPauseButton`
+in each view stops the waves, or the atom and its photons.
 
 **Mystery randomness.** `MysteryTube` takes an injectable `random` (default `dotRandom`, which
 `?randomSeed` makes repeatable); tests pass a seeded LCG.

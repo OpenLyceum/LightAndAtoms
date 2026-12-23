@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import type { ScreenView } from "scenerystack/sim";
 import type { HydrogenAtomModel } from "../../src/hydrogen-atom/model/HydrogenAtomModel.js";
 import type { EMSpectrumModel } from "../../src/spectrum/model/EMSpectrumModel.js";
@@ -67,4 +67,44 @@ test("comparison caption follows the actual drawing scale in either photon order
     const expected = settings.toScale ? /Both waves drawn to the same scale/ : /Wave not to scale/;
     await expect(page.locator("svg").getByText(expected)).toHaveCount(1);
   }
+});
+
+/** Opens the Hydrogen Atom screen in absorption mode with an ionised atom. */
+async function openIonizedAtom(page: Page): Promise<void> {
+  await page.goto("/?ea");
+  await page.getByRole("button", { name: "Hydrogen Atom Screen", exact: true }).press("Enter");
+  await page.getByRole("radio", { name: "Emission", exact: true }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: "Absorption", exact: true })).toBeChecked();
+  await page.evaluate(() => {
+    const model = (window as unknown as SimulationWindow<HydrogenAtomModel>).phet.joist.sim.selectedScreenProperty.value
+      .model;
+    model.ionizedProperty.value = true;
+  });
+}
+
+test("recapturing the electron from the keyboard keeps focus on a visible control", async ({ page }) => {
+  await openIonizedAtom(page);
+  const recapture = page.getByRole("button", { name: "Recapture electron", exact: true });
+  await recapture.focus();
+  await recapture.press("Enter");
+  await expect(recapture).toBeHidden();
+  const checkbox = page.getByRole("checkbox", { name: "Electron falls back on its own", exact: true });
+  await expect(checkbox).toBeFocused();
+  await expect(checkbox).toBeChecked();
+});
+
+test("the lamp panel does not cover the hydrogen spectrum when the atom is ionised", async ({ page }) => {
+  await openIonizedAtom(page);
+  const gap = await page.evaluate(() => {
+    const view = (window as unknown as SimulationWindow<HydrogenAtomModel>).phet.joist.sim.selectedScreenProperty.value
+      .view;
+    const spectrum = view.children.find((node) => node.constructor.name === "HydrogenSpectrumNode");
+    const panels = view.children.filter((node) => node.constructor.name === "LightAndAtomsPanel" && node.visible);
+    if (!spectrum || panels.length < 2) {
+      throw new Error("Spectrum or panels not found");
+    }
+    return Math.min(...panels.map((panel) => panel.left)) - spectrum.right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
 });

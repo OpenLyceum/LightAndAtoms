@@ -29,7 +29,7 @@
   },
   "spectrum": {
     "wavelengthAxis": "Longitud de onda (m)",
-    "frequencyAxis": "Frecuencia (Hz)",
+    "frequencyAxis": "Frecuencia ({{unit}})",
     "increasingEnergy": "Mayor energía",
     "visibleZoom": "Luz visible",
     "regions": {
@@ -63,7 +63,7 @@
     "photon1": "Fotón 1",
     "photon2": "Fotón 2",
     "region": "Región",
-    "bondComparison": "{{ratio}} × un enlace C–C (348 kJ/mol)",
+    "bondComparison": "{{ratio}} × un enlace C–C (345 kJ/mol)",
     "ratiosTitle": "Fotón 2 ÷ fotón 1",
     "waveCaption": "Toda la luz viaja a c. Menor longitud de onda → mayor frecuencia.",
     "notToScale": "Onda no a escala",
@@ -156,15 +156,19 @@
   },
   "a11y": {
     "common": {
-      "timesTenTo": "por diez a la"
+      "timesTenTo": "por diez a la",
+      "hertz": "hercios",
+      "inverseSeconds": "por segundo",
+      "nanometers": "{{value}} nanómetros",
+      "micrometers": "{{value}} micrómetros"
     },
     "spectrum": {
       "screenSummary": {
         "playArea": "El área de juego muestra el espectro electromagnético como una barra, desde los rayos gamma (longitud de onda corta) a la izquierda hasta las ondas de radio (longitud de onda larga) a la derecha, una franja ampliada de la luz visible y una onda animada para cada fotón.",
-        "controlArea": "El área de control muestra la longitud de onda, la frecuencia y la energía de cada fotón, un menú de ejemplos cotidianos, casillas para comparar dos fotones y mostrar las ecuaciones, y un botón Restablecer todo.",
+        "controlArea": "El área de control muestra la longitud de onda, la frecuencia y la energía de cada fotón, un menú de ejemplos cotidianos, un botón para pausar las ondas, casillas para comparar dos fotones y mostrar las ecuaciones, y un botón Restablecer todo.",
         "interactionHint": "Mueve el marcador del espectro con las flechas para cambiar la longitud de onda y observa cómo cambian la frecuencia y la energía."
       },
-      "currentDetails": "El fotón 1 tiene una longitud de onda de {{wavelength}}, en la región {{region}}: frecuencia {{frequency}} hercios, energía {{energy}} julios por fotón, o {{molar}} kilojulios por mol.",
+      "currentDetails": "El fotón 1 tiene una longitud de onda de {{wavelength}}, en la región {{region}}: frecuencia {{frequency}} {{frequencyUnit}}, energía {{energy}} julios por fotón, o {{molar}} kilojulios por mol.",
       "currentDetailsCompare": "El fotón 2 tiene una longitud de onda de {{wavelength}}, en la región {{region}}. El fotón 2 tiene {{energyRatio}} veces la energía del fotón 1.",
       "marker1": "Longitud de onda del fotón 1",
       "marker2": "Longitud de onda del fotón 2",
@@ -175,17 +179,23 @@
     "hydrogenAtom": {
       "screenSummary": {
         "playArea": "El área de juego muestra un modelo de Bohr del átomo de hidrógeno, su diagrama de niveles de energía y una franja espectral que registra cada línea que el átomo emite o absorbe.",
-        "controlArea": "El área de control permite elegir emisión o absorción, mover el electrón entre niveles, ajustar y disparar la lámpara en modo absorción, elegir las unidades de energía y mostrar las ecuaciones. El botón Restablecer todo va al final.",
+        "controlArea": "El área de control permite elegir emisión o absorción, mover el electrón entre niveles, ajustar y disparar la lámpara en modo absorción, elegir las unidades de energía, mostrar las ecuaciones y pausar el movimiento. El botón Restablecer todo va al final.",
         "interactionHint": "En modo emisión, lleva el electrón al nivel 3, luego al nivel 2, y escucha el fotón que emite."
       },
-      "currentDetails": "El electrón está en el nivel {{n}}, con energía {{energy}}. {{lines}} líneas registradas.",
-      "currentDetailsIonized": "El átomo está ionizado: el electrón está libre. {{lines}} líneas registradas.",
+      "currentDetails": "{{mode}} El electrón está en el nivel {{n}}, con energía {{energy}}. {{lines}}",
+      "currentDetailsIonized": "{{mode}} El átomo está ionizado: el electrón está libre. {{lines}}",
+      "emissionMode": "Modo emisión.",
+      "absorptionMode": "Modo absorción.",
+      "noLines": "Ninguna línea registrada.",
+      "oneLine": "1 línea registrada.",
+      "manyLines": "{{lines}} líneas registradas.",
       "levelButton": "Nivel {{n}}",
-      "emitted": "El electrón baja del nivel {{from}} al nivel {{to}} y emite un fotón de {{wavelength}} nanómetros, {{color}}, de la serie de {{series}}.",
-      "absorbed": "Se absorbe un fotón de {{wavelength}} nanómetros. El electrón salta del nivel {{from}} al nivel {{to}}.",
+      "emitted": "El electrón baja del nivel {{from}} al nivel {{to}} y emite un fotón de {{wavelength}}, {{color}}, de la serie de {{series}}.",
+      "absorbed": "Se absorbe un fotón de {{wavelength}}. El electrón salta del nivel {{from}} al nivel {{to}}.",
       "excited": "La descarga sube el electrón del nivel {{from}} al nivel {{to}}.",
-      "passedThrough": "El fotón de {{wavelength}} nanómetros atraviesa el átomo: su energía no coincide con ningún salto.",
-      "ionizedEvent": "El fotón de {{wavelength}} nanómetros libera el electrón. El átomo está ionizado.",
+      "passedThrough": "El fotón de {{wavelength}} atraviesa el átomo: su energía no coincide con ningún salto.",
+      "passedIonized": "El fotón de {{wavelength}} atraviesa el átomo: el átomo está ionizado, así que no tiene electrón que absorba el fotón.",
+      "ionizedEvent": "El fotón de {{wavelength}} libera el electrón. El átomo está ionizado.",
       "recaptured": "El electrón es recapturado en el nivel 1.",
       "colors": {
         "ultraviolet": "ultravioleta",
@@ -206,10 +216,17 @@
         "controlArea": "El área de control permite elegir la fuente de luz y su gas, metal o temperatura, un gas de referencia para comparar y, para el tubo misterioso, casillas para nombrar el gas. El botón Restablecer todo va al final.",
         "interactionHint": "Elige un gas y luego mueve el cursor de longitud de onda por la gráfica con las flechas para leer la longitud de onda de cada línea brillante."
       },
-      "currentDetails": "Fuente: {{source}}. La línea más brillante está a {{peak}} nanómetros. El cursor está a {{cursor}} nanómetros, donde la intensidad es del {{intensity}} por ciento.",
+      "currentDetails": "Fuente: {{source}}. {{spectrum}} El cursor está a {{cursor}} nanómetros, donde la intensidad es del {{intensity}} por ciento.",
+      "brightLines": "El espectro tiene líneas brillantes; la más brillante está a {{wavelength}} nanómetros.",
+      "darkLines": "El espectro es continuo, cruzado por líneas oscuras; la más oscura está a {{wavelength}} nanómetros.",
+      "continuous": "El espectro es continuo, sin líneas.",
+      "referenceLines": "Las líneas más intensas de la referencia, {{gas}}, están a {{lines}} nanómetros.",
+      "comparisonLines": "Las líneas más intensas de la emisión del mismo gas están a {{lines}} nanómetros.",
       "cursor": "Cursor de longitud de onda",
       "cursorHelp": "Muévelo por el espectro para leer la longitud de onda y la intensidad.",
       "cursorValue": "{{value}} nanómetros, intensidad del {{intensity}} por ciento",
+      "cursorReference": "referencia {{gas}}, intensidad del {{intensity}} por ciento",
+      "cursorComparison": "emisión del mismo gas, intensidad del {{intensity}} por ciento",
       "mysterySource": "el tubo misterioso",
       "correct": "Correcto.",
       "incorrect": "Incorrecto. Inténtalo de nuevo."

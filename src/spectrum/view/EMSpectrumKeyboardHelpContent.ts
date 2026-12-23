@@ -10,6 +10,7 @@ import {
   ComboBoxKeyboardHelpSection,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
+  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 import LightAndAtomsHotkeyData from "../../common/LightAndAtomsHotkeyData.js";
@@ -24,7 +25,7 @@ export class EMSpectrumKeyboardHelpContent extends TwoColumnKeyboardHelpContent 
       KeyboardHelpSectionRow.fromHotkeyData(LightAndAtomsHotkeyData.JUMP_DECADE),
     ]);
     super(
-      [markerSection],
+      [markerSection, new TimeControlsKeyboardHelpSection()],
       [new ComboBoxKeyboardHelpSection(), new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
     );
   }

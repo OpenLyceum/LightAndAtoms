@@ -54,15 +54,26 @@ export function toScientificPlain(value: number, sigFigs: number, timesTenTo: st
 
 /**
  * `value` to `sigFigs` significant figures in fixed notation (no exponent), e.g. 656.47 → "656"
- * and 0.0123 → "0.0123". For numbers whose magnitude is roughly 0.001–99 999.
+ * and 0.0123 → "0.0123". Fixed notation cannot round left of the decimal point, so check
+ * {@link fitsFixedNotation} first for values that may need more than `sigFigs` integer digits.
  */
 export function toSignificantFigures(value: number, sigFigs: number): string {
   if (value === 0 || !Number.isFinite(value)) {
     return toFixed(0, Math.max(0, sigFigs - 1));
   }
-  const magnitude = Math.floor(Math.log10(Math.abs(value)));
-  const decimals = Math.max(0, sigFigs - 1 - magnitude);
-  return withMinus(toFixed(value, decimals));
+  // The exponent after rounding, so 9.996 gives "10.0" rather than "10.00".
+  const { exponent } = toScientificParts(value, sigFigs);
+  return withMinus(toFixed(value, Math.max(0, sigFigs - 1 - exponent)));
+}
+
+/**
+ * Whether `value` can be written in fixed notation with exactly `sigFigs` significant figures: at
+ * least 0.01, and (after rounding) no more than `sigFigs` digits before the decimal point.
+ */
+export function fitsFixedNotation(value: number, sigFigs: number): boolean {
+  return (
+    Math.abs(value) >= FORMAT_NUMBER_SETTINGS.MIN_FIXED_VALUE && toScientificParts(value, sigFigs).exponent < sigFigs
+  );
 }
 
 /** An SI length unit with its size in metres. */
@@ -80,12 +91,12 @@ const LENGTH_UNITS: readonly { unit: LengthUnit; meters: number }[] = [
 
 /**
  * The unit a wavelength reads most naturally in, and the value in that unit: the largest unit in
- * which the value is at least 1. (Below 1 pm, picometres anyway.)
+ * which the value, to three significant figures, is at least 1. (Below 1 pm, picometres anyway.)
  */
 export function readableLength(meters: number): { value: number; unit: LengthUnit } {
   let chosen = LENGTH_UNITS[0] ?? { unit: "m" as const, meters: 1 };
   for (const candidate of LENGTH_UNITS) {
-    // A small tolerance keeps 1.000 µm from reading as 1000 nm through floating-point noise.
+    // The tolerance moves values that round up to 1.00 of a unit into it: 999.7 nm is 1.00 µm.
     if (meters >= candidate.meters * (1 - FORMAT_NUMBER_SETTINGS.UNIT_BOUNDARY_TOLERANCE)) {
       chosen = candidate;
     }

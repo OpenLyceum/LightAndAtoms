@@ -125,6 +125,16 @@ export function flatSpectrum(): SampledSpectrum {
   return new Float64Array(SPECTRUM_WAVELENGTHS.length).fill(1);
 }
 
+/** Wavelength of the brightest sample, nm: the brightest line of an emission spectrum. */
+export function brightestWavelength(spectrum: SampledSpectrum): number {
+  return SPECTRUM_WAVELENGTHS[spectrum.indexOf(Math.max(...spectrum))] ?? SPECTROSCOPE_MIN_NM;
+}
+
+/** Wavelength of the darkest sample, nm: the darkest line of a continuum crossed by absorption lines. */
+export function darkestWavelength(spectrum: SampledSpectrum): number {
+  return SPECTRUM_WAVELENGTHS[spectrum.indexOf(Math.min(...spectrum))] ?? SPECTROSCOPE_MIN_NM;
+}
+
 /** Linear interpolation of a sampled spectrum at wavelength nm (0 outside the grid). */
 export function sampleAt(spectrum: SampledSpectrum, nm: number): number {
   const position = (nm - SPECTROSCOPE_MIN_NM) / SPECTRUM_SAMPLE_STEP_NM;

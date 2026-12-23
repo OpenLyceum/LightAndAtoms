@@ -89,8 +89,11 @@ export class MysteryTube {
     this.solved = false;
   }
 
-  /** Compares the guess with the answer and updates the score. */
+  /** Compares the guess with the answer and updates the score. Does nothing if this guess was already checked. */
   public check(): void {
+    if (this.feedbackProperty.value !== "none") {
+      return;
+    }
     const answerIds = new Set(this.answerProperty.value.map((element) => element.id));
     const correct = [...this.guessProperties].every(([id, property]) => property.value === answerIds.has(id));
     this.feedbackProperty.value = correct ? "correct" : "incorrect";

@@ -15,7 +15,8 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { levelEnergy } from "../../common/model/Bohr.js";
 import { toScientificMarkup, toSignificantFigures } from "../../common/model/formatNumber.js";
-import { joulesToElectronvolts, metersToNm } from "../../common/model/PhotonUtils.js";
+import { joulesToElectronvolts } from "../../common/model/PhotonUtils.js";
+import { formatWavelength, UNIT_STRING_DEPENDENCIES } from "../../common/view/formatReadouts.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import {
   HYDROGEN_IONIZATION_ENERGY,
@@ -47,21 +48,24 @@ export function createHydrogenEquationLines(model: HydrogenAtomModel): TReadOnly
     return `<i>E</i><sub>n</sub> = −${constant} / <i>n</i><sup>2</sup>`;
   });
 
-  const workedProperty = new DerivedProperty(
+  const workedProperty = DerivedProperty.deriveAny(
     [
       model.lastTransitionProperty,
       model.energyUnitProperty,
       strings.lastTransitionStringProperty,
       strings.noTransitionYetStringProperty,
+      ...UNIT_STRING_DEPENDENCIES,
     ],
-    (transition, unit, lastTransition, noneYet) => {
+    () => {
+      const transition = model.lastTransitionProperty.value;
+      const unit = model.energyUnitProperty.value;
       if (!transition) {
-        return `<i>${noneYet}</i>`;
+        return `<i>${strings.noTransitionYetStringProperty.value}</i>`;
       }
       const { from, to, wavelength, energyChange } = transition;
       const lower = Math.min(from, to);
       const upper = Math.max(from, to);
-      const nm = toSignificantFigures(metersToNm(wavelength), 3);
+      const lambda = formatWavelength(wavelength);
       const deltaE = energyMarkup(energyChange, unit);
       const eFinal = parenthesized(energyMarkup(levelEnergy(to), unit));
       const eInitial = parenthesized(energyMarkup(levelEnergy(from), unit));
@@ -70,10 +74,10 @@ export function createHydrogenEquationLines(model: HydrogenAtomModel): TReadOnly
       const absDeltaJ = toScientificMarkup(Math.abs(energyChange));
       const rH = toScientificMarkup(RYDBERG_HYDROGEN, 4);
       return [
-        `<b>${lastTransition}: <i>n</i> = ${from} → <i>n</i> = ${to}</b>`,
+        `<b>${strings.lastTransitionStringProperty.value}: <i>n</i> = ${from} → <i>n</i> = ${to}</b>`,
         `Δ<i>E</i> = <i>E</i><sub>${to}</sub> − <i>E</i><sub>${from}</sub> = ${eFinal} − ${eInitial} = <b>${deltaE}</b>`,
-        `λ = <i>hc</i> / |Δ<i>E</i>| = (${h} J·s)(${c} m/s) / (${absDeltaJ} J) = <b>${toScientificMarkup(wavelength)} m = ${nm} nm</b>`,
-        `1/λ = <i>R</i><sub>H</sub>(1/${lower}<sup>2</sup> − 1/${upper}<sup>2</sup>), <i>R</i><sub>H</sub> = ${rH} m<sup>−1</sup> → λ = <b>${nm} nm</b>`,
+        `λ = <i>hc</i> / |Δ<i>E</i>| = (${h} J·s)(${c} m/s) / (${absDeltaJ} J) = <b>${toScientificMarkup(wavelength)} m = ${lambda}</b>`,
+        `1/λ = <i>R</i><sub>H</sub>(1/${lower}<sup>2</sup> − 1/${upper}<sup>2</sup>), <i>R</i><sub>H</sub> = ${rH} m<sup>−1</sup> → λ = <b>${lambda}</b>`,
       ].join("<br>");
     },
   );

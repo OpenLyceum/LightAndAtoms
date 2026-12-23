@@ -10,9 +10,16 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { StringManager } from "../../i18n/StringManager.js";
-import { readableLength, toScientificMarkup, toScientificPlain, toSignificantFigures } from "../model/formatNumber.js";
+import {
+  fitsFixedNotation,
+  readableLength,
+  toScientificMarkup,
+  toScientificPlain,
+  toSignificantFigures,
+} from "../model/formatNumber.js";
 
 const units = StringManager.getInstance().getUnitStrings();
+const spoken = StringManager.getInstance().getA11yStrings().common;
 
 /** "value unit", in the locale's order. */
 export function valueWithUnit(value: string, unit: string): string {
@@ -40,24 +47,31 @@ export function formatJoulesMarkup(joules: number, sigFigs = 3): string {
   return valueWithUnit(toScientificMarkup(joules, sigFigs), units.joulesStringProperty.value);
 }
 
-/** A number for display: fixed notation from 0.01 to 99 999, scientific (RichText) outside that. */
-export function formatNumberMarkup(value: number, sigFigs = 3): string {
-  const magnitude = Math.abs(value);
-  return magnitude >= 0.01 && magnitude < 1e5
-    ? toSignificantFigures(value, sigFigs)
-    : toScientificMarkup(value, sigFigs);
+/** The frequency unit read aloud: "hertz", or "per second" when the preference asks for s⁻¹. */
+export function frequencyUnitPlain(inverseSeconds: boolean): string {
+  return inverseSeconds ? spoken.inverseSecondsStringProperty.value : spoken.hertzStringProperty.value;
 }
 
-/** A number read aloud: fixed notation from 0.01 to 99 999, "6.00 times ten to the 14" outside that. */
+/**
+ * An atomic line's wavelength read aloud to three significant figures, e.g. "656 nanometre", or
+ * "1.09 micrometre" from 1000 nm up.
+ */
+export function formatLineWavelengthPlain(meters: number): string {
+  const { value, unit } = readableLength(meters);
+  const pattern = unit === "µm" ? spoken.micrometersStringProperty : spoken.nanometersStringProperty;
+  return StringUtils.fillIn(pattern.value, { value: toSignificantFigures(value, 3) });
+}
+
+/** A number for display: fixed notation from 0.01 to 999 (at 3 s.f.), scientific (RichText) outside that. */
+export function formatNumberMarkup(value: number, sigFigs = 3): string {
+  return fitsFixedNotation(value, sigFigs) ? toSignificantFigures(value, sigFigs) : toScientificMarkup(value, sigFigs);
+}
+
+/** A number read aloud: fixed notation from 0.01 to 999, "6.00 times ten to the 14" outside that. */
 export function formatNumberPlain(value: number, sigFigs = 3): string {
-  const magnitude = Math.abs(value);
-  return magnitude >= 0.01 && magnitude < 1e5
+  return fitsFixedNotation(value, sigFigs)
     ? toSignificantFigures(value, sigFigs)
-    : toScientificPlain(
-        value,
-        sigFigs,
-        StringManager.getInstance().getA11yStrings().common.timesTenToStringProperty.value,
-      );
+    : toScientificPlain(value, sigFigs, spoken.timesTenToStringProperty.value);
 }
 
 /** The string Properties every formatter above reads, for use as DerivedProperty dependencies. */
@@ -66,5 +80,5 @@ export const UNIT_STRING_DEPENDENCIES: TReadOnlyProperty<string>[] = [
   units.hertzStringProperty,
   units.inverseSecondsStringProperty,
   units.joulesStringProperty,
-  StringManager.getInstance().getA11yStrings().common.timesTenToStringProperty,
+  ...Object.values(spoken),
 ];

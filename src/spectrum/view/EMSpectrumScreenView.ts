@@ -11,10 +11,11 @@ import { DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Line, Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
+import { PhetFont, PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, ComboBox, type ComboBoxItem } from "scenerystack/sun";
 import {
+  FLAT_BUTTON_APPEARANCE_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   LIGHT_AND_ATOMS_COMBO_BOX_OPTIONS,
   LIGHT_SURFACE_TEXT_FILL,
@@ -69,7 +70,7 @@ export class EMSpectrumScreenView extends ScreenView {
     providedOptions?: EMSpectrumScreenViewOptions,
   ) {
     const options = optionize<EMSpectrumScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
-      { screenSummaryContent: new EMSpectrumScreenSummaryContent(model) },
+      { screenSummaryContent: new EMSpectrumScreenSummaryContent(model, preferences.inverseSecondsProperty) },
       providedOptions,
     );
     super(options);
@@ -81,7 +82,7 @@ export class EMSpectrumScreenView extends ScreenView {
     const inverseSecondsProperty = preferences.inverseSecondsProperty;
 
     // ── Spectrum bar with markers ─────────────────────────────────────────────
-    const bar = new EMSpectrumBarNode();
+    const bar = new EMSpectrumBarNode(inverseSecondsProperty);
     bar.x = (this.layoutBounds.width - bar.logToX(LOG_WAVELENGTH_RANGE.max)) / 2;
     bar.y = BAR_TOP;
     this.addChild(bar);
@@ -268,6 +269,11 @@ export class EMSpectrumScreenView extends ScreenView {
         accessibleName: common.showEquationsStringProperty,
       },
     );
+    // Pauses the travelling waves.
+    const playPauseButton = new PlayPauseButton(model.timer.isPlayingProperty, {
+      ...FLAT_BUTTON_APPEARANCE_OPTIONS,
+      radius: EM_SPECTRUM_SCREEN_VIEW_SETTINGS.PLAY_PAUSE_BUTTON_RADIUS,
+    });
     const controls = new VBox({
       align: "left",
       spacing: EM_SPECTRUM_SCREEN_VIEW_SETTINGS.CONTROLS_SPACING,
@@ -281,6 +287,7 @@ export class EMSpectrumScreenView extends ScreenView {
               maxWidth: EM_SPECTRUM_SCREEN_VIEW_SETTINGS.CONTROLS_MAX_WIDTH,
             }),
             exampleComboBox,
+            playPauseButton,
           ],
         }),
         new HBox({
@@ -344,7 +351,15 @@ export class EMSpectrumScreenView extends ScreenView {
 
     this.addChild(
       new Node({
-        pdomOrder: [marker1, marker2, exampleComboBox, compareCheckbox, equationsCheckbox, resetAllButton],
+        pdomOrder: [
+          marker1,
+          marker2,
+          exampleComboBox,
+          playPauseButton,
+          compareCheckbox,
+          equationsCheckbox,
+          resetAllButton,
+        ],
       }),
     );
   }

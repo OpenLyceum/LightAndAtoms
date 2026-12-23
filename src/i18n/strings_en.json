@@ -29,7 +29,7 @@
   },
   "spectrum": {
     "wavelengthAxis": "Wavelength (m)",
-    "frequencyAxis": "Frequency (Hz)",
+    "frequencyAxis": "Frequency ({{unit}})",
     "increasingEnergy": "Higher energy",
     "visibleZoom": "Visible light",
     "regions": {
@@ -63,7 +63,7 @@
     "photon1": "Photon 1",
     "photon2": "Photon 2",
     "region": "Region",
-    "bondComparison": "{{ratio}} × a C–C bond (348 kJ/mol)",
+    "bondComparison": "{{ratio}} × a C–C bond (345 kJ/mol)",
     "ratiosTitle": "Photon 2 ÷ Photon 1",
     "waveCaption": "All light travels at c. Shorter wavelength → higher frequency.",
     "notToScale": "Wave not to scale",
@@ -156,15 +156,19 @@
   },
   "a11y": {
     "common": {
-      "timesTenTo": "times ten to the"
+      "timesTenTo": "times ten to the",
+      "hertz": "hertz",
+      "inverseSeconds": "per second",
+      "nanometers": "{{value}} nanometre",
+      "micrometers": "{{value}} micrometre"
     },
     "spectrum": {
       "screenSummary": {
         "playArea": "The play area shows the electromagnetic spectrum as a bar from gamma rays (short wavelength) on the left to radio waves (long wavelength) on the right, a magnified strip of visible light, and an animated wave for each photon.",
-        "controlArea": "The control area has readouts of each photon's wavelength, frequency and energy, a menu of everyday examples, checkboxes to compare two photons and to show the equations, and a Reset All button.",
+        "controlArea": "The control area has readouts of each photon's wavelength, frequency and energy, a menu of everyday examples, a button to pause the waves, checkboxes to compare two photons and to show the equations, and a Reset All button.",
         "interactionHint": "Move the spectrum marker with the arrow keys to change the wavelength and watch the frequency and energy change."
       },
-      "currentDetails": "Photon 1 is {{wavelength}}, in the {{region}} region: frequency {{frequency}} hertz, energy {{energy}} joules per photon, or {{molar}} kilojoules per mole.",
+      "currentDetails": "Photon 1 is {{wavelength}}, in the {{region}} region: frequency {{frequency}} {{frequencyUnit}}, energy {{energy}} joules per photon, or {{molar}} kilojoules per mole.",
       "currentDetailsCompare": "Photon 2 is {{wavelength}}, in the {{region}} region. Photon 2 has {{energyRatio}} times the energy of photon 1.",
       "marker1": "Photon 1 wavelength",
       "marker2": "Photon 2 wavelength",
@@ -175,17 +179,23 @@
     "hydrogenAtom": {
       "screenSummary": {
         "playArea": "The play area shows a Bohr model of a hydrogen atom, its energy-level diagram, and a spectrum strip that records each line the atom emits or absorbs.",
-        "controlArea": "The control area chooses emission or absorption, moves the electron between levels, sets and fires the lamp in absorption mode, chooses energy units, and shows the equations. A Reset All button is last.",
+        "controlArea": "The control area chooses emission or absorption, moves the electron between levels, sets and fires the lamp in absorption mode, chooses energy units, shows the equations, and pauses the motion. A Reset All button is last.",
         "interactionHint": "In emission mode, move the electron to level 3, then to level 2, and listen for the photon it emits."
       },
-      "currentDetails": "The electron is in level {{n}}, with energy {{energy}}. {{lines}} lines recorded.",
-      "currentDetailsIonized": "The atom is ionized: the electron is free. {{lines}} lines recorded.",
+      "currentDetails": "{{mode}} The electron is in level {{n}}, with energy {{energy}}. {{lines}}",
+      "currentDetailsIonized": "{{mode}} The atom is ionized: the electron is free. {{lines}}",
+      "emissionMode": "Emission mode.",
+      "absorptionMode": "Absorption mode.",
+      "noLines": "No lines recorded.",
+      "oneLine": "1 line recorded.",
+      "manyLines": "{{lines}} lines recorded.",
       "levelButton": "Level {{n}}",
-      "emitted": "The electron drops from level {{from}} to level {{to}} and emits a {{wavelength}} nanometre photon, {{color}}, in the {{series}} series.",
-      "absorbed": "A {{wavelength}} nanometre photon is absorbed. The electron jumps from level {{from}} to level {{to}}.",
+      "emitted": "The electron drops from level {{from}} to level {{to}} and emits a {{wavelength}} photon, {{color}}, in the {{series}} series.",
+      "absorbed": "A {{wavelength}} photon is absorbed. The electron jumps from level {{from}} to level {{to}}.",
       "excited": "The discharge lifts the electron from level {{from}} to level {{to}}.",
-      "passedThrough": "The {{wavelength}} nanometre photon passes straight through: its energy matches no jump.",
-      "ionizedEvent": "The {{wavelength}} nanometre photon frees the electron. The atom is ionized.",
+      "passedThrough": "The {{wavelength}} photon passes straight through: its energy matches no jump.",
+      "passedIonized": "The {{wavelength}} photon passes straight through: the atom is ionized, so it has no electron to absorb the photon.",
+      "ionizedEvent": "The {{wavelength}} photon frees the electron. The atom is ionized.",
       "recaptured": "The electron is recaptured into level 1.",
       "colors": {
         "ultraviolet": "ultraviolet",
@@ -206,10 +216,17 @@
         "controlArea": "The control area chooses the light source and its gas, metal or temperature, a reference gas to compare with, and, for the mystery tube, checkboxes to name the gas. A Reset All button is last.",
         "interactionHint": "Choose a gas, then move the wavelength cursor along the chart with the arrow keys to read the wavelength of each bright line."
       },
-      "currentDetails": "Showing {{source}}. The brightest line is at {{peak}} nanometres. The cursor is at {{cursor}} nanometres, where the intensity is {{intensity}} percent.",
+      "currentDetails": "Showing {{source}}. {{spectrum}} The cursor is at {{cursor}} nanometres, where the intensity is {{intensity}} percent.",
+      "brightLines": "The spectrum has bright lines; the brightest is at {{wavelength}} nanometres.",
+      "darkLines": "The spectrum is continuous, crossed by dark lines; the darkest is at {{wavelength}} nanometres.",
+      "continuous": "The spectrum is continuous, with no lines.",
+      "referenceLines": "The reference, {{gas}}, has its strongest lines at {{lines}} nanometres.",
+      "comparisonLines": "The emission of the same gas has its strongest lines at {{lines}} nanometres.",
       "cursor": "Wavelength cursor",
       "cursorHelp": "Move along the spectrum to read wavelength and intensity.",
       "cursorValue": "{{value}} nanometres, intensity {{intensity}} percent",
+      "cursorReference": "reference {{gas}}, intensity {{intensity}} percent",
+      "cursorComparison": "emission of the same gas, intensity {{intensity}} percent",
       "mysterySource": "the mystery tube",
       "correct": "Correct.",
       "incorrect": "Not correct. Try again."

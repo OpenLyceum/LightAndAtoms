@@ -10,12 +10,14 @@ import { EM_SPECTRUM_BAR_NODE_SETTINGS } from "../../LightAndAtomsConstants.js";
  * The bar's top-left corner is the node's origin; owners place markers with {@link logToX}.
  */
 
-import { Multilink, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { linear, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Line, LinearGradient, Node, Path, Rectangle, RichText, type TColor, Text } from "scenerystack/scenery";
 import { PhetFont, VisibleColor } from "scenerystack/scenery-phet";
 import { flatSpectrum } from "../../common/model/SpectrumSynthesis.js";
+import { frequencyUnit, UNIT_STRING_DEPENDENCIES } from "../../common/view/formatReadouts.js";
 import { SpectrumStripNode } from "../../common/view/SpectrumStripNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import LightAndAtomsColors from "../../LightAndAtomsColors.js";
@@ -56,7 +58,8 @@ export class EMSpectrumBarNode extends Node {
   /** x of the magnified strip's left edge, in this node's frame. */
   public readonly zoomLeft: number;
 
-  public constructor() {
+  /** @param inverseSecondsProperty - write the frequency unit as s⁻¹ instead of Hz */
+  public constructor(inverseSecondsProperty: TReadOnlyProperty<boolean>) {
     super();
     const strings = StringManager.getInstance().getEMSpectrumStrings();
     const regionStrings: Record<EMRegionId, TReadOnlyProperty<string>> = {
@@ -152,7 +155,14 @@ export class EMSpectrumBarNode extends Node {
         );
       }
     }
-    const frequencyTitle = new Text(strings.frequencyAxisStringProperty, {
+    const frequencyTitleProperty: TReadOnlyProperty<string> = DerivedProperty.deriveAny(
+      [strings.frequencyAxisStringProperty, inverseSecondsProperty, ...UNIT_STRING_DEPENDENCIES],
+      () =>
+        StringUtils.fillIn(strings.frequencyAxisStringProperty.value, {
+          unit: frequencyUnit(inverseSecondsProperty.value),
+        }),
+    );
+    const frequencyTitle = new Text(frequencyTitleProperty, {
       font: AXIS_TITLE_FONT,
       fill: LightAndAtomsColors.mutedTextColorProperty,
     });
